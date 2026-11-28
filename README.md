@@ -49,7 +49,8 @@ nhóm tự viết: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Đáp ứng t
 
 ## Chạy thử
 
-Cần Git và Docker kèm Compose v2 (Docker Desktop, hoặc Docker Engine 24 trở lên).
+Cần Git, Docker kèm Compose v2 (Docker Desktop, hoặc Docker Engine 24 trở lên), máy từ 8 GB RAM (cấp cho
+Docker tối thiểu 4 GB) và khoảng 10 GB ổ trống.
 
 ```bash
 git clone https://github.com/AlaVox-lab/corelens.git

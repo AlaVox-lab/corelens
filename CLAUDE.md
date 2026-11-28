@@ -158,7 +158,7 @@ thứ gì thuộc các mảng này:
 | Không gian | Quyết định | Bản ghi |
 |---|---|---|
 | `H` | Keycloak `26.7.3` làm nền tảng định danh | ADR-0001 |
-| `H` | Wiki.js `2.5.315` (AGPL-3.0) làm kho tri thức **tùy chọn** (hồ sơ Compose `tri-thuc`), ảnh nguyên bản chạy như dịch vụ độc lập, nối qua OIDC và GraphQL; giảng viên chưa xác nhận | ADR-0006 |
+| `H` | Wiki.js `2.5.315` (AGPL-3.0) làm kho tri thức **tùy chọn** (hồ sơ Compose `tri-thuc`), ảnh nguyên bản chạy như dịch vụ độc lập, nối qua OIDC và GraphQL; giảng viên đã xác nhận | ADR-0006 |
 | `core` | SeaweedFS `4.45` làm kho lưu trữ tệp đính kèm | ADR-0002 |
 | `core` | Apache APISIX `3.20.0` (chế độ standalone, một tiến trình) làm **cổng API — cửa vào duy nhất của API** ở cụm mặc định: kiểm token Keycloak tại biên, giới hạn tốc độ chung; dịch vụ ứng dụng và PostgreSQL không mở cổng ra máy (mở lại bằng `infra/docker-compose.phat-trien.yml`) | ADR-0010 |
 | `D` | Apache Superset `6.1.0` làm nền tảng báo cáo | ADR-0003 |
@@ -340,7 +340,7 @@ ADR-0007 (thư viện khai phá quy trình cho `I`, #48) đã được navigator
 cài đặt ở #314, và giảng viên xác nhận ngày 10/11/2026 với điều kiện kho mô tả đúng mô hình nhiều giấy
 phép (#340). Bộ máy dự phòng không dùng thư viện AGPL vẫn giữ (`services/khai-pha/README.md`).
 ADR-0006 (kho tri thức cho `H`, #46) được navigator chấp nhận ngày 14/11/2026 theo cùng nguyên tắc đó, cài ở
-#321: Wiki.js chạy nguyên bản như dịch vụ độc lập nên không thêm thư mục AGPL nào; chờ giảng viên xác nhận.
+#321: Wiki.js chạy nguyên bản như dịch vụ độc lập nên không thêm thư mục AGPL nào; giảng viên đã xác nhận.
 ADR-0008 (cơ sở dữ liệu véc-tơ và mô hình ngôn ngữ cho `I`, #47) đã chấp nhận ngày 08/11/2026; phần sinh
 văn bản cài ở #316/#317, phần nhúng véc-tơ và pgvector cài ở #319.
 

@@ -50,7 +50,8 @@ competition brief is met: [`docs/doi-chieu-de-thi.md`](docs/doi-chieu-de-thi.md)
 
 ## Try it
 
-Needs Git and Docker with Compose v2 (Docker Desktop, or Docker Engine 24 or later).
+Needs Git, Docker with Compose v2 (Docker Desktop, or Docker Engine 24 or later), a machine with 8 GB of RAM or
+more (at least 4 GB allotted to Docker) and about 10 GB of free disk space.
 
 ```bash
 git clone https://github.com/AlaVox-lab/corelens.git

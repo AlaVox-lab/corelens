@@ -42,7 +42,7 @@ Mục tiêu: kho mã có bộ quy chuẩn đầy đủ, cả nhóm nắm đượ
 ## Giai đoạn 1 — Khảo sát và thiết kế
 
 **Trạng thái**: Hoàn thành — ADR-0007 và ADR-0008 đã chấp nhận (08/11, giảng viên xác nhận ADR-0007
-ngày 10/11); ADR-0006 navigator chấp nhận 14/11 (chờ giảng viên xác nhận), cài ở #321; còn `CODE_OF_CONDUCT.md` ·
+ngày 10/11); ADR-0006 navigator chấp nhận 14/11 (giảng viên xác nhận), cài ở #321; còn `CODE_OF_CONDUCT.md` ·
 **Phiên bản**: `v0.2.0`
 
 Mục tiêu: chốt toàn bộ nền tảng Open-Core và thiết kế nghiệp vụ, đủ để bắt đầu viết
@@ -62,7 +62,7 @@ kèm **kiểm tra giấy phép** theo danh sách OSI.
 
 - [x] `[H]` Nền tảng định danh tập trung (SSO) — Keycloak, ADR-0001
 - [x] `[H]` Hệ thống quản trị tri thức nội bộ — khảo sát xong (#46), ADR-0006 chọn Wiki.js, navigator
-      chấp nhận 14/11 (chờ giảng viên xác nhận); cài ở #321 dưới hồ sơ Compose tùy chọn `tri-thuc`, đăng nhập
+      chấp nhận 14/11 (giảng viên xác nhận); cài ở #321 dưới hồ sơ Compose tùy chọn `tri-thuc`, đăng nhập
       một lần, bài viết làm nguồn gợi ý thứ hai
 - [x] `[P]` Nền tảng tự động hóa luồng công việc — so sánh với phương án tự xây
       máy trạng thái — chọn tự viết, ADR-0004

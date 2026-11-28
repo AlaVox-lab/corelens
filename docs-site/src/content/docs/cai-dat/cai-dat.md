@@ -14,8 +14,8 @@ và PostgreSQL không mở cổng ra máy.
 | Thành phần | Yêu cầu |
 |---|---|
 | Docker | Docker Desktop trên Windows và macOS, hoặc Docker Engine 24 trở lên trên Linux — kèm Docker Compose v2. Kiểm bằng `docker compose version` |
-| Bộ nhớ cấp cho Docker | khoảng **2 GB** khi cả cụm chạy — đo lúc rảnh được 1,4 GB, Keycloak chiếm gần một nửa |
-| Ổ đĩa trống | khoảng **6 GB** cho ảnh chứa và dữ liệu, tính trên ổ chứa dữ liệu của Docker |
+| Bộ nhớ cấp cho Docker | tối thiểu **4 GB**, máy từ 8 GB RAM. Đo 28/11: tám dịch vụ của cụm mặc định lúc rảnh dùng 1,7 GiB (Keycloak 650 MiB); trên Docker Desktop cho Windows, máy ảo của Docker chiếm khoảng 4,6 GB khi cả cụm chạy |
+| Ổ đĩa trống | khoảng **10 GB**, tính trên ổ chứa dữ liệu của Docker. Đo 28/11, lần dựng đầu dùng khoảng 7,2 GB: ảnh chứa 5,6 GB, bộ đệm dựng cổng người dùng 1,4 GB, dữ liệu và lớp ghi của container 0,3 GB |
 | Mạng | cần Internet ở lần dựng đầu để tải ảnh chứa và thư viện; các lần sau không cần |
 | Cổng cần trống | 3000 · 8080 · 8088 · 8333 · 9080 |
 | Python *(tùy chọn)* | **3.10 trở lên**, chỉ để chạy các kịch bản tiện ích trong `scripts/` — nạp dữ liệu trình diễn, nâng cấp, sao lưu, tài khoản dịch vụ. Cụm không cần Python trên máy; riêng `scripts/quet_giay_phep.py` (quét giấy phép) cần 3.11 vì đọc cấu hình bằng `tomllib`. Chỉ dùng thư viện chuẩn, không phải `pip install`. Trên Ubuntu và Debian lệnh tên là `python3`: gõ `python3` ở mọi chỗ tài liệu ghi `python` |
@@ -113,7 +113,7 @@ Compose hay một lệnh, tắt đi thì phần còn lại vẫn chạy:
 
 | Phần | Bật để làm gì | Thêm tài nguyên |
 |---|---|---|
-| [Mô hình ngôn ngữ](../../cai-dat/mo-hinh-ngon-ngu/) — hồ sơ `tri-tue` | Gợi ý loại, mức ưu tiên, phòng cho điều phối viên; hồ sơ đã giải quyết tương tự trên biểu mẫu gửi | khoảng 1,5 GB bộ nhớ, 2,4 GB ổ đĩa |
+| [Mô hình ngôn ngữ](../../cai-dat/mo-hinh-ngon-ngu/) — hồ sơ `tri-tue` | Gợi ý loại, mức ưu tiên, phòng cho điều phối viên; hồ sơ đã giải quyết tương tự trên biểu mẫu gửi | khoảng 2 GB bộ nhớ, 3 GB ổ đĩa khi bật cả hai mô hình |
 | [Thông báo thư và quét mã độc](../../cai-dat/thu-va-quet-tep/) — hồ sơ `thu-thu`, `quet-tep` | Gửi thư khi hồ sơ tới bước cần người nhận thao tác hay sắp tự chuyển; quét tệp đính kèm bằng ClamAV | ClamAV khoảng 1 GB bộ nhớ |
 | [Kho tri thức](../../cai-dat/kho-tri-thuc/) — hồ sơ `tri-thuc` | Wiki.js đăng nhập một lần, bài hướng dẫn hiện trong gợi ý lúc soạn yêu cầu | khoảng 300 MiB bộ nhớ |
 | [Xác thực hai lớp](../../cai-dat/xac-thuc-hai-lop/) — một lệnh | Mã dùng một lần (TOTP) khi đăng nhập, chỉ bằng cấu hình Keycloak | — |
