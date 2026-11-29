@@ -2,11 +2,11 @@
 
 | Mục | Giá trị |
 |---|---|
-| Trạng thái | Đã chấp nhận (2026-11-14); chờ giảng viên xác nhận |
+| Trạng thái | Đã chấp nhận (2026-11-14); giảng viên xác nhận |
 | Ngày | 2026-09-25 |
 | Không gian kiến trúc | `H` |
 | Issue liên quan | #46 · #321 |
-| Người quyết định | Navigator (`AlaVox-lab`) chấp nhận ngày 2026-11-14 để cài ở #321, theo đúng nguyên tắc giảng viên đã xác nhận cho ADR-0007 ngày 2026-11-10; đã hỏi giảng viên xác nhận riêng — xem mục Quyết định |
+| Người quyết định | Navigator (`AlaVox-lab`) chấp nhận ngày 2026-11-14 để cài ở #321, theo đúng nguyên tắc giảng viên đã xác nhận cho ADR-0007 ngày 2026-11-10; giảng viên đã xác nhận — xem mục Quyết định |
 
 ## Bối cảnh
 
@@ -134,7 +134,7 @@ Navigator chấp nhận ngày 2026-11-14 để cài đặt ở #321. Cơ sở: n
 | Nghĩa vụ mã nguồn qua mạng (điều 13) | Mã của nhóm đã sửa đổi và kết hợp → dẫn tới mã nguồn ngay trên màn | Không sửa Wiki.js nên mã nguồn tương ứng là bản thượng nguồn công khai; cổng vẫn ghi tên, giấy phép và đường dẫn mã nguồn cạnh lối vào kho tri thức, như dòng mã nguồn của màn Quy trình thực tế |
 | Ghi vào `LICENSES.md`, `NOTICE` | Có | Có, theo khuôn ClamAV (GPL-2.0, dịch vụ độc lập, #248) |
 
-Ranh giới này hỏng nếu nhóm dựng ảnh riêng từ mã Wiki.js hay vá mã của nó — cả hai đều bị cấm. Mọi thay đổi hành vi làm bằng cấu hình và GraphQL. Giảng viên đã được hỏi xác nhận riêng; nếu giảng viên yêu cầu khác, bản ghi này được thay bằng bản mới và #321 đổi theo.
+Ranh giới này hỏng nếu nhóm dựng ảnh riêng từ mã Wiki.js hay vá mã của nó — cả hai đều bị cấm. Mọi thay đổi hành vi làm bằng cấu hình và GraphQL. Giảng viên đã xác nhận bản ghi này theo cùng nguyên tắc.
 
 ## Lý do
 
@@ -175,9 +175,9 @@ Căn cứ theo điều 5 (về tác phẩm riêng biệt *aggregate*) và điề
 
 **Việc phải làm tiếp sau quyết định này**
 
-- [x] Navigator chấp nhận ngày 2026-11-14; chờ giảng viên xác nhận.
+- [x] Navigator chấp nhận ngày 2026-11-14; giảng viên xác nhận.
 - [x] Cập nhật `docs/ARCHITECTURE.md` mục 3.
-- [ ] Nếu chấp nhận, cập nhật `docs/dependencies.md` với Wiki.js, AGPL-3.0 và ranh giới dịch vụ.
+- [x] Cập nhật `docs/dependencies.md` với Wiki.js, AGPL-3.0 và ranh giới dịch vụ.
 - [x] Tạo issue riêng cho tích hợp Wiki.js vào Compose chính: #321, dưới hồ sơ Compose tùy chọn `tri-thuc` — cụm mặc định không đổi.
 - [ ] Chốt chính sách cấp nhóm và quyền đọc/ghi từ dữ liệu cấu hình.
 - [ ] Đo lại tổng bộ nhớ khi nền tảng được đưa vào cụm thật.

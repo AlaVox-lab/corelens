@@ -504,8 +504,8 @@ trị mặc định trong tài liệu chính thức của các nền tảng bàn
 | Hạn chuẩn theo loại | Sự cố thiết bị 8 giờ, Cấp quyền phần mềm 24, Giấy xác nhận nhân sự 48, Đề xuất mua vật tư 72 | Giá trị mẫu: một, ba, sáu, chín ngày làm việc theo độ gấp của loại việc — sự cố làm ngừng việc của người gửi nên xong trong ngày; mua sắm cần báo giá, duyệt chi. Doanh nghiệp tự đặt | `request_types.sla_hours` |
 | Hệ số theo mức ưu tiên | Khẩn 50%, Cao 75%, Bình thường 100%, Thấp 150% | Hạn đi theo mức ưu tiên là thông lệ của ma trận ưu tiên trong quản lý sự cố. Ví dụ mẫu trong tài liệu học của Atlassian: Cao 4 giờ, Trung bình 8 giờ, Thấp 12 giờ — với Sự cố thiết bị 8 giờ, hệ số của dự án cho Khẩn 4, Cao 6, Bình thường 8, Thấp 12 giờ | `priorities.sla_factor_percent` |
 | Ngưỡng "sắp hết hạn" | 75% hạn | ServiceNow mặc định gửi cảnh báo hạn ở 50% và 75% thời hạn, và khi quá hạn; dự án lấy mốc 75% cho trạng thái "sắp hết hạn" (cảnh báo cuối trước khi quá) | `request_types.sla_warn_percent` |
-| Ân hạn khi phân công lại hay mở lại hồ sơ đã quá hạn | Một phần tư hạn chuẩn (Sự cố thiết bị 2 giờ) | Giá trị mẫu, chưa có nguồn đối chiếu: đủ để người mới đọc hồ sơ và bắt tay vào, không đủ dài để che việc trễ. Doanh nghiệp tự đặt | `request_types.sla_grace_hours` |
-| Gia hạn | Mỗi lần tối đa 50% hạn gốc, tối đa 2 lần | Giá trị mẫu: giảng viên hướng dẫn chốt giới hạn số lần (08/10), nhóm chốt 50% (15/10). Chưa tìm được nguồn ngành cho con số này. Hai lần × 50% nghĩa là hạn tối đa gấp đôi hạn gốc — vượt nữa thì nên là hồ sơ khác | `request_types.sla_extension_max_percent`, `sla_extension_max_count` |
+| Ân hạn khi phân công lại hay mở lại hồ sơ đã quá hạn | Một phần tư hạn chuẩn (Sự cố thiết bị 2 giờ) | Giá trị mẫu, giảng viên hướng dẫn xác nhận giữ: đủ để người mới đọc hồ sơ và bắt tay vào, không đủ dài để che việc trễ. Doanh nghiệp tự đặt | `request_types.sla_grace_hours` |
+| Gia hạn | Mỗi lần tối đa 50% hạn gốc, tối đa 2 lần | Giảng viên hướng dẫn chốt giới hạn số lần (08/10), nhóm chốt 50% (15/10), giảng viên xác nhận giữ cả hai. Hai lần × 50% nghĩa là hạn tối đa gấp đôi hạn gốc — vượt nữa thì nên là hồ sơ khác | `request_types.sla_extension_max_percent`, `sla_extension_max_count` |
 
 **Hạn chờ để hệ thống tự đi**
 
@@ -513,15 +513,24 @@ trị mặc định trong tài liệu chính thức của các nền tảng bàn
 |---|---|---|---|
 | Tự đóng hồ sơ *Hoàn tất* khi người gửi không xác nhận | 24 giờ làm việc (3 ngày), báo trước 8 giờ | Mẫu dịch vụ CNTT của Jira Service Management tự đóng yêu cầu ba ngày làm việc sau khi nhân viên giải quyết. Zendesk mặc định đóng sau bốn ngày; ServiceNow cho đặt số ngày | `transitions.auto_after_hours`, `warn_before_hours` (cạnh `auto-close`) |
 | Tự đóng khi người gửi không bổ sung thông tin | 40 giờ làm việc (5 ngày), nhắc từ giờ thứ 16 | Mẫu tự động hóa của Atlassian khép yêu cầu ở trạng thái chờ khách hàng khi khách không cập nhật trong 5 ngày; Zendesk gợi ý nhắc lần đầu sau khoảng 4 ngày chờ | cạnh `auto-close-no-info` |
-| Tự trả về điều phối khi phòng ban không xác duyệt | 24 giờ làm việc (3 ngày), báo trước 4 giờ | Giảng viên hướng dẫn chốt "3 ngày làm việc" (08/10). Chưa có nguồn ngành riêng; cùng độ dài với hạn tự đóng *Hoàn tất* ở trên | cạnh `auto-return` |
+| Tự trả về điều phối khi phòng ban không xác duyệt | 24 giờ làm việc (3 ngày), báo trước 4 giờ | Giảng viên hướng dẫn chốt "3 ngày làm việc" (08/10) và xác nhận giữ; cùng độ dài với hạn tự đóng *Hoàn tất* ở trên | cạnh `auto-return` |
 
 **Giới hạn lặp lại**
 
 | Con số | Giá trị mẫu | Cơ sở | Đổi ở |
 |---|---|---|---|
-| Số lần mở lại | Tối đa 2 lần một hồ sơ | Giảng viên hướng dẫn chốt (08/10). Các tổng hợp chỉ số bàn dịch vụ thường lấy tỉ lệ hồ sơ bị mở lại khoảng 5% làm mục tiêu — mở lại là ngoại lệ, mở lại lần thứ ba thường là việc khác, nên tạo hồ sơ mới liên kết hồ sơ cũ. Số liệu này đến từ nguồn thứ cấp, chưa đối chiếu được báo cáo gốc | `request_types.reopen_max_count` |
-| Cửa sổ mở lại sau khi đóng | 56 giờ làm việc (7 ngày) | Giảng viên hướng dẫn chốt (08/10). Chưa có nguồn ngành riêng | `transitions.reopen_window_hours` (cạnh `reopen-after-close`) |
+| Số lần mở lại | Tối đa 2 lần một hồ sơ | Giảng viên hướng dẫn chốt (08/10) và xác nhận giữ. Các tổng hợp chỉ số bàn dịch vụ thường lấy tỉ lệ hồ sơ bị mở lại khoảng 5% làm mục tiêu — mở lại là ngoại lệ, mở lại lần thứ ba thường là việc khác, nên tạo hồ sơ mới liên kết hồ sơ cũ. Số liệu này đến từ nguồn thứ cấp, chưa đối chiếu được báo cáo gốc | `request_types.reopen_max_count` |
+| Cửa sổ mở lại sau khi đóng | 56 giờ làm việc (7 ngày) | Giảng viên hướng dẫn chốt (08/10) và xác nhận giữ | `transitions.reopen_window_hours` (cạnh `reopen-after-close`) |
 | Hỏi lại tiến độ | Sau khi phòng ban đã trả lời, hoặc quá 4 giờ | Giá trị mẫu (24/09): nửa ngày làm việc, để số lần phòng ban bị hối mà tầng I đếm không bị thổi phồng | `message_kinds.reask_after_hours` |
+
+**Quy trình mẫu thứ hai — đề xuất mua sắm duyệt hai cấp** (#376, #397)
+
+| Con số | Giá trị mẫu | Cơ sở | Đổi ở |
+|---|---|---|---|
+| Hạn mỗi cấp duyệt | 16 giờ làm việc (2 ngày) | Giá trị mẫu, giảng viên hướng dẫn xác nhận giữ. Mỗi cấp chỉ xem đề xuất và quyết định, không phải làm việc như phòng xử lý, nên hạn ngắn hơn các loại của quy trình đầu; hai cấp cộng lại 4 ngày làm việc | `request_types.sla_hours` (loại `purchase-request`, `infra/seed/06-quy-trinh-mua-sam.sql`) |
+| Ngưỡng sang cấp duyệt thứ hai | 5.000.000 đồng | Giá trị mẫu, giảng viên hướng dẫn xác nhận giữ: dưới ngưỡng trưởng phòng duyệt là xong, từ ngưỡng trở lên mới sang cấp hai. Doanh nghiệp đặt theo quy chế chi tiêu nội bộ của mình | `transition_conditions.value` (trường `so-tien`, `infra/seed/07-dieu-kien-mua-sam.sql`) |
+| Ân hạn | 4 giờ làm việc | Cùng quy tắc một phần tư hạn như quy trình đầu | `request_types.sla_grace_hours` |
+| Gia hạn, mở lại | Không cho | Đề xuất đã kết thúc thì người đề xuất tạo đề xuất mới | `request_types.sla_extension_max_count`, `reopen_max_count` |
 
 **Nguồn** (mở ngày 01/11/2026)
 
@@ -536,5 +545,6 @@ trị mặc định trong tài liệu chính thức của các nền tảng bàn
 - Zendesk, *Workflow recipe: Sending automated ticket reminders to customers* — https://support.zendesk.com/hc/en-us/articles/4408832749210-Workflow-recipe-Sending-automated-ticket-reminders-to-customers
 - Tỉ lệ mở lại: tổng hợp chỉ số bàn dịch vụ — https://www.givainc.com/blog/ticket-reopen-rate-causes/
 
-Con số nào còn ghi "giá trị mẫu, chưa có nguồn" là chỗ doanh nghiệp phải tự đặt theo quy chế của
-mình; nhóm sẽ bổ sung nguồn khi tìm được.
+Con số không có nguồn ngành là giá trị mẫu giảng viên hướng dẫn đã xác nhận giữ. Doanh nghiệp dùng thật
+đặt lại theo quy chế của mình, bắt đầu từ biểu đồ "Thời gian xử lý trung vị theo loại yêu cầu" — biểu đồ đặt
+thời gian thực tế cạnh hạn chuẩn của từng loại.

@@ -10,7 +10,7 @@ Khoảng 20 phút, phần lớn là chờ tải ảnh chứa ở lần đầu.
 ## 1. Chuẩn bị
 
 - **Docker Desktop** (Windows, macOS) hoặc Docker Engine 24 trở lên kèm Docker Compose v2 (Linux)
-- Khoảng **2 GB** bộ nhớ và **6 GB** ổ đĩa trống cho Docker
+- Máy từ 8 GB RAM, cấp cho Docker tối thiểu **4 GB** bộ nhớ, và khoảng **10 GB** ổ đĩa trống
 - Các cổng 3000, 8080, 8088, 8333, 9080 đang trống
 - Git, để lấy mã nguồn (không có Git thì xem cuối bước 2)
 
