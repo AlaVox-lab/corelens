@@ -92,9 +92,12 @@ báo riêng theo [`SECURITY.md`](SECURITY.md). Tham gia dự án là đồng ý 
 
 ## Đội ngũ
 
+Đội **TDMU_FaultLine** — Trường Đại học Thủ Dầu Một, dự thi Phần mềm nguồn mở, Olympic Tin học Sinh viên
+Việt Nam 2026.
+
 | Vai trò | Thành viên | Tài khoản |
 |---|---|---|
-| Giảng viên hướng dẫn | ThS. Trần Phước Đức | [`@tranphuocduc1998`](https://github.com/tranphuocduc1998) |
+| Giảng viên hướng dẫn | ThS. Trần Phước Đức (Viện Công nghệ số) | [`@tranphuocduc1998`](https://github.com/tranphuocduc1998) |
 | Điều phối kho mã | Nguyễn Thanh Sơn | [`@AlaVox-lab`](https://github.com/AlaVox-lab) |
 | Thành viên | Nguyễn Thanh Nguyên | [`@NguyentimAnh`](https://github.com/NguyentimAnh) |
 | Thành viên | Hoàng Xuân Hùng | [`@Hunghoang88-code`](https://github.com/Hunghoang88-code) |
