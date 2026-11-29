@@ -93,9 +93,12 @@ to [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 
 ## Team
 
+Team **TDMU_FaultLine** — Thu Dau Mot University (Trường Đại học Thủ Dầu Một), open-source software track of
+the Vietnam Student Informatics Olympiad 2026.
+
 | Role | Member | Account |
 |---|---|---|
-| Faculty advisor | MSc. Trần Phước Đức | [`@tranphuocduc1998`](https://github.com/tranphuocduc1998) |
+| Faculty advisor | MSc. Trần Phước Đức (Institute of Digital Technology) | [`@tranphuocduc1998`](https://github.com/tranphuocduc1998) |
 | Repository coordinator | Nguyễn Thanh Sơn | [`@AlaVox-lab`](https://github.com/AlaVox-lab) |
 | Member | Nguyễn Thanh Nguyên | [`@NguyentimAnh`](https://github.com/NguyentimAnh) |
 | Member | Hoàng Xuân Hùng | [`@Hunghoang88-code`](https://github.com/Hunghoang88-code) |
