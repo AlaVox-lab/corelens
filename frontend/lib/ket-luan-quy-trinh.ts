@@ -99,9 +99,12 @@ export function nhanPhong(duLieu: QuyTrinhThucTe, ma: string | null): string {
   return duLieu.labels.departments[ma] ?? ma;
 }
 
-/** "phòng X", hay "nhóm chưa chuyển phòng" cho mã rỗng — để nối vào câu sau "ở". */
+/**
+ * Chỗ đứng sau chữ "ở": "phòng X", hay các hồ sơ chưa có phòng khi mã rỗng. Không gọi là "nhóm chưa chuyển phòng"
+ * — người đọc tưởng đó là tên một phòng (#577). Cùng cách gọi với bảng dữ kiện của khuyến nghị (`_o_phong`).
+ */
 function diaDiem(duLieu: QuyTrinhThucTe, ma: string | null): string {
-  return ma === null ? "nhóm chưa chuyển phòng" : `phòng ${nhanPhong(duLieu, ma)}`;
+  return ma === null ? "các hồ sơ chưa chuyển về phòng nào" : `phòng ${nhanPhong(duLieu, ma)}`;
 }
 
 /** Có đủ phòng để so sánh giữa các phòng: phạm vi toàn công ty và từ hai phòng có hồ sơ. */

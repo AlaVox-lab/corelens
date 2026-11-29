@@ -77,6 +77,17 @@ def _kq(**them) -> dict:
             "case_codes": {}, **them}
 
 
+def test_bang_du_kien_goi_ro_ho_so_chua_co_phong():
+    """Nhóm phòng rỗng là các hồ sơ chưa chuyển về phòng nào — không thành "phòng chưa chuyển phòng" (#577)."""
+    kq = _kq()
+    kq["states"][0]["by_department"] = [{"code": None, "visits": 300, "median_wait_seconds": 95820}]
+    kq["deviations"][0]["by_department"] = [{"code": None, "cases_count": 30, "ratio": 0.1}]
+    dong = "\n".join(khuyen_nghi.bang_du_kien(kq))
+    assert "chậm nhất ở các hồ sơ chưa chuyển về phòng nào (trung vị 26 giờ 37 phút làm việc)" in dong
+    assert "; ở các hồ sơ chưa chuyển về phòng nào (30 hồ sơ, 10 % hồ sơ của nhóm đó)" in dong
+    assert "phòng chưa chuyển phòng" not in dong
+
+
 def test_bang_du_kien_viet_so_kieu_viet_nam_va_nhan_tu_ket_qua():
     dong = "\n".join(khuyen_nghi.bang_du_kien(_kq()))
     assert "1.234 hồ sơ được gửi" in dong
