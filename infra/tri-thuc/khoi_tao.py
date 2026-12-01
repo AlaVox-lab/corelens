@@ -5,8 +5,9 @@
 #
 #     python /tri-thuc/khoi_tao.py chuan-bi   # TRƯỚC Wiki.js: database riêng, client OIDC trong Keycloak
 #     python /tri-thuc/khoi_tao.py khoi-tao   # SAU Wiki.js: hoàn tất cài đặt, đăng nhập một lần, nhóm,
-#                                             #   bài mẫu, khóa API chỉ đọc (thử bằng chính đường bộ lập
-#                                             #   chỉ mục đọc bài; hỏng thì cấp lại — #552)
+#                                             #   bài mẫu, dựng lại trang còn liên kết đỏ, khóa API chỉ
+#                                             #   đọc (thử bằng chính đường bộ lập chỉ mục đọc bài; hỏng
+#                                             #   thì cấp lại — #552)
 #
 # Ranh giới AGPL (ADR-0006): tệp này KHÔNG chứa hay nạp mã Wiki.js. Nó nói chuyện với Wiki.js qua HTTP
 # (`/finalize` của trang cài đặt và GraphQL `/graphql`) như mọi chương trình khách khác, và với Keycloak
@@ -595,6 +596,32 @@ def nap_bai_mau(w: Wiki, locale: str) -> None:
     ghi(f"bài mẫu: tạo mới {so_tao}")
 
 
+def dung_lai_trang_lien_ket_do(w: Wiki) -> None:
+    """Dựng lại trang còn liên kết đỏ, sau khi mọi bài mẫu đã có.
+
+    Wiki.js quyết định liên kết nội bộ đúng hay hỏng (`is-invalid-page`, hiện màu đỏ) lúc dựng trang, bằng cách tra
+    bài đích trong cơ sở dữ liệu. Trang chủ mẫu tạo trước các bài hướng dẫn nó trỏ tới, nên lúc dựng thì bài đích
+    chưa có. Khi bài đích được tạo sau, Wiki.js có bước sửa lại các trang trỏ tới nó, nhưng bước đó tìm liên kết dạng
+    `/<ngôn ngữ>/<đường dẫn>`. Cụm này tắt tiền tố ngôn ngữ (`namespacing: false`), nên liên kết thật là
+    `/<đường dẫn>`, không khớp, và liên kết đỏ mãi. Dựng lại trang lúc này thì bài đích đã có, liên kết thành đúng.
+
+    Chỉ dựng lại trang còn `is-invalid-page`: trang khác để yên. Trang trỏ tới bài thật sự chưa viết thì dựng lại vẫn
+    đỏ — đúng nghĩa của màu đỏ — và lần chạy sau dựng lại lần nữa, không hại gì.
+    """
+    so = 0
+    for trang in w.graphql("{ pages { list(orderBy: ID) { id } } }")["pages"]["list"]:
+        chi_tiet = w.graphql("query($i: Int!) { pages { single(id: $i) { render } } }", {"i": trang["id"]})
+        if "is-invalid-page" not in (chi_tiet["pages"]["single"].get("render") or ""):
+            continue
+        d = w.graphql(
+            "mutation($i: Int!) { pages { render(id: $i) { responseResult { succeeded message } } } }",
+            {"i": trang["id"]},
+        )["pages"]["render"]
+        kiem_ket_qua(d, f"dựng lại trang {trang['id']}")
+        so += 1
+    ghi(f"dựng lại trang còn liên kết đỏ: {so}")
+
+
 def khoi_tao() -> None:
     w = Wiki()
     hoan_tat_cai_dat(w)
@@ -612,6 +639,7 @@ def khoi_tao() -> None:
     cau_hinh_dang_nhap(w)
     # Bài mẫu trước khóa API: thử khóa cần một bài để đọc (#552)
     nap_bai_mau(w, locale)
+    dung_lai_trang_lien_ket_do(w)
     dam_bao_khoa_api(w, nhom)
     ghi("xong")
 

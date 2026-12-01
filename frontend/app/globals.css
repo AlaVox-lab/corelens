@@ -767,6 +767,11 @@ textarea.o-nhap {
   font-weight: 600;
 }
 
+/* Mô tả tự do đứng sau lưới trường riêng: chừa khoảng, không thì đọc như dòng tiếp của trường cuối */
+.ds-truong-rieng + .mo-ta {
+  margin-top: 12px;
+}
+
 .mo-ta {
   margin: 0;
   font-size: 14px;
@@ -2987,6 +2992,10 @@ textarea.o-nhap {
   flex-wrap: wrap;
 }
 
+.the-hs-han .chu-han {
+  white-space: normal;
+}
+
 .nut-lui {
   display: none;
 }
@@ -3824,7 +3833,9 @@ html.doi-mau * {
   min-width: 0;
 }
 
-.the > .khoi-dau {
+/* Thanh tiêu đề của thẻ không đệm (trang chủ, màn Hệ thống). Thẻ `.khoi` đã có đệm riêng nên giữ tiêu đề phẳng của
+   `.khoi-dau` — không thì tiêu đề thụt thêm 16 px so với nội dung và có vạch dưới riêng */
+.the:not(.khoi) > .khoi-dau {
   justify-content: space-between;
   flex-wrap: wrap;
   margin: 0;
