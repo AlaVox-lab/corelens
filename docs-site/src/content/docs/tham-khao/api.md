@@ -45,7 +45,7 @@ Lời gọi của cổng người dùng cũng đi qua cổng API.
 
 Đề thi tách **nền tảng lõi không giao diện** (Tầng 1) khỏi **ứng dụng minh họa** (Tầng 2). Phần API dành
 cho mọi ứng dụng tầng trên nằm dưới tiền tố có phiên bản `/core/v1`, nhóm theo dịch vụ lõi; trong `/docs`
-sáu nhóm này đứng đầu, nhãn bắt đầu bằng **"Lõi — "**. Các đường còn lại thuộc ứng dụng minh họa — cổng vận
+bảy nhóm này đứng đầu, nhãn bắt đầu bằng **"Lõi — "**. Các đường còn lại thuộc ứng dụng minh họa — cổng vận
 hành yêu cầu nội bộ — và có thể đổi theo giao diện của nó.
 
 | Nhóm | Điểm cuối |
@@ -55,6 +55,7 @@ hành yêu cầu nội bộ — và có thể đổi theo giao diện của nó.
 | Nhật ký sự kiện | `GET /core/v1/events?format=csv\|json\|xes&from=…&to=…&process=…` — chỉ quản trị viên; mỗi dòng mang `process_code`; `xes` mở thẳng bằng công cụ khai phá quy trình (ProM, Disco, PM4Py) |
 | Lưu trữ lạnh | `GET /core/v1/archive` — các bản lưu theo tháng · `GET /core/v1/archive/{YYYY-MM}` — bản kê (`manifest`, số dòng, SHA-256) và liên kết tải · `GET /core/v1/archive/{YYYY-MM}/files/{tệp}` — tải một tệp; chỉ quản trị viên, chỉ có ở lõi |
 | Thông báo | `GET /core/v1/notifications/preferences` · `POST /core/v1/notifications/preferences/{code}` |
+| Webhook | `POST`, `GET /core/v1/webhooks` — đăng ký, liệt kê địa chỉ nhận · `GET`, `DELETE /core/v1/webhooks/{id}` · `GET /core/v1/webhooks/{id}/deliveries` — lịch sử gửi; mỗi sự kiện mới của nhật ký được POST tới địa chỉ nhận, ký HMAC-SHA256, thử lại khi hỏng; chỉ quản trị viên, chỉ có ở lõi |
 | Định danh | `GET /core/v1/identity/me` |
 
 Mỗi đường của lõi là **cùng một điểm cuối** với một đường cũ mà cổng người dùng đang dùng (ví dụ
