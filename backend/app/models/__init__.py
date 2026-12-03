@@ -9,8 +9,10 @@ trình. Logic của từng không gian nằm trong thư mục riêng của nó.
 
 Hai nhóm bảng, hai chủ sở hữu khác nhau:
 
-- `workflow_config` — mười ba bảng cấu hình, do lược đồ khởi tạo trong `infra/` tạo
-  và nạp. Alembic được cấu hình bỏ qua chúng
+- `workflow_config` — các bảng cấu hình, do bản sửa Alembic tạo bằng SQL viết tay (gốc 0000 từ
+  #254; `processes` ở 0028, `transition_conditions` ở 0032) và nạp dữ liệu từ `infra/seed/` lúc khởi
+  động đầu (`app/cau_hinh/khoi_tao.py`). Phép so tự động của Alembic bỏ qua các bảng viết tay đó
+  (`alembic/env.py`)
 - `case` — hồ sơ yêu cầu, nhật ký sự kiện và lời nhắn trên hồ sơ, do Alembic sở hữu
 - `van_hanh` — nhịp bộ quét nền, bộ đếm giới hạn tốc độ và khóa trùng lặp (#243, #253, #426), do Alembic sở hữu
 - `quan_tri` — nhật ký thay đổi cấu hình (#255), ủy quyền khi vắng mặt (#252) và nhật ký truy cập dữ liệu cá
