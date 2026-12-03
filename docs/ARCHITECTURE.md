@@ -1081,12 +1081,14 @@ tiếp đều là vi phạm khuôn mẫu, kể cả khi nó "chỉ sửa một t
 lại khuôn mẫu này khi review:
 
 ```bash
-grep -rn 'current_state\s*=' backend/app --include='*.py' | grep -v '=='
+grep -rn 'current_state\s*=' backend/app --include='*.py' | grep -v '==' \
+  | grep -Ev '^[^:]+:[0-9]+:[[:space:]]*#'
 ```
 
 Kết quả chỉ được có hai dòng, cả hai trong `engine.py`: một ở `create_case` đặt trạng
 thái đầu, một ở `perform_transition` đặt trạng thái đích. Dòng thứ ba ở bất kỳ tệp nào
-khác là một lần chuyển không có bản ghi nhật ký.
+khác là một lần chuyển không có bản ghi nhật ký. Bộ lọc cuối bỏ dòng chú thích: chú thích
+đầu `escalation.py` nhắc đúng phép gán bị cấm để giải thích vì sao bộ quét không làm vậy.
 
 Hai chi tiết cài đặt giữ cho bảo đảm này không rò rỉ:
 
