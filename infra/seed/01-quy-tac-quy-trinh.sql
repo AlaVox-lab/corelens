@@ -114,7 +114,7 @@ INSERT INTO states (rule_set_id, code, label, description, is_initial, is_termin
 -- ở Chờ phòng ban xác duyệt, người xử lý ở Đang xử lý — và ba cạnh trả lời quay về
 -- đúng ba nơi đó. Ràng buộc return-to-previous-state chỉ cho đi cạnh về đúng chỗ
 -- đã hỏi, nên người gửi chỉ thấy MỘT nút "Bổ sung thông tin". Thêm một nơi hỏi mới
--- thì phải thêm cạnh quay về tương ứng — tệp 99 chặn khởi động nếu thiếu.
+-- thì phải thêm cạnh quay về tương ứng — hàm kiem_tra_cau_hinh() chặn khởi động nếu thiếu.
 --
 -- Cạnh tự trỏ (#127, ADR-0005) là thao tác đổi hồ sơ mà giữ nguyên trạng thái: vẫn đi
 -- qua cửa chuyển trạng thái để có dòng nhật ký. Mỗi trạng thái tối đa một cạnh tự trỏ.

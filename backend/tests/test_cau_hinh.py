@@ -202,6 +202,41 @@ def test_sao_chep_chep_du_trang_thai_canh_vai_tro_rang_buoc(session, rule_set):
     assert session.get(RuleSet, moi).is_active is False
 
 
+def test_sao_chep_giu_dieu_kien_tren_canh(session):
+    """Bộ có điều kiện trên cạnh (#397), như quy trình mua sắm, chép sang bộ mới vẫn đủ từng điều kiện
+    trên đúng cạnh tương ứng — mất điều kiện thì khoản lớn bỏ qua được cấp duyệt hai (#585)."""
+    cu = session.execute(
+        text(
+            "SELECT t.rule_set_id FROM transition_conditions d "
+            "JOIN transitions t ON t.id = d.transition_id "
+            "JOIN rule_sets r ON r.id = t.rule_set_id WHERE r.is_active ORDER BY r.id LIMIT 1"
+        )
+    ).scalar()
+    if cu is None:
+        pytest.skip("Chưa có bộ quy tắc đang bật nào mang điều kiện trên cạnh (infra/seed/07).")
+
+    moi = sao_chep(session, cu, "thu-585-dieu-kien", "Bộ chép thử điều kiện #585")
+
+    def dieu_kien(bo: int) -> list[tuple]:
+        return sorted(
+            (
+                tuple(h)
+                for h in session.execute(
+                    text(
+                        "SELECT t.from_state, t.to_state, t.is_system, d.field_code, d.operator, "
+                        "d.value::text, d.description FROM transition_conditions d "
+                        "JOIN transitions t ON t.id = d.transition_id WHERE t.rule_set_id = :bo"
+                    ),
+                    {"bo": bo},
+                )
+            ),
+            key=repr,
+        )
+
+    assert dieu_kien(cu), "bộ gốc phải có điều kiện để bài có nghĩa"
+    assert dieu_kien(moi) == dieu_kien(cu)
+
+
 def _canh_moi_tu_diem_vao(session, bo: int) -> tuple[str, str, str]:
     """(trạng thái bắt đầu, đích, vai trò) cho một cạnh mới hợp lệ: đích chưa có cạnh nào nối từ
     điểm vào, không phải trạng thái kết thúc hay trạng thái chờ có đường quay về; vai trò lấy từ
