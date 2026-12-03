@@ -454,7 +454,16 @@ byte, và trình duyệt âm thầm vứt cookie quá khổ nên không ai đăn
 claim vào token, hoặc thêm nhóm và vai trò cho người dùng, đều làm cookie phình ra — cổng
 ghi lỗi vào nhật ký khi một cookie vượt 4000 byte. Cờ `Secure` bám theo giao thức của
 `PORTAL_PUBLIC_URL` chứ không theo `NODE_ENV`, vì bản dựng Docker chạy chế độ production
-qua HTTP, và Safari cùng các trình duyệt nhúng bỏ cookie `Secure` gửi qua HTTP.
+qua HTTP, và Safari cùng các trình duyệt nhúng bỏ cookie `Secure` gửi qua HTTP. Cùng nguyên
+tắc, thư viện OIDC của cổng chỉ được gọi Keycloak qua HTTP khi `OIDC_ISSUER_INTERNAL` khai là
+`http://` (#583); khai `https://` thì phép kiểm HTTPS của thư viện giữ nguyên, nên đưa lên
+HTTPS là đổi cấu hình chứ không sửa mã.
+
+Client `dx-portal` của realm mẫu bật *Direct access grants* — đổi thẳng tên và mật khẩu lấy
+token, không qua trình duyệt — chỉ để bộ kiểm thử và kịch bản kiểm chứng
+(`scripts/kiem_chung/`) đăng nhập được mà không cần trình duyệt. Cổng không dùng luồng này: nó
+luôn đi luồng mã ủy quyền kèm PKCE. Triển khai thật tắt cờ này, hoặc tách một client riêng cho
+kiểm thử (#583).
 
 **Làm mới token lúc dựng trang không ghi được cookie** (#150). Access token sống năm phút
 (mặc định của Keycloak); `frontend/lib/api.ts` làm mới khi nó sắp hết hạn. Nhưng Next chỉ
