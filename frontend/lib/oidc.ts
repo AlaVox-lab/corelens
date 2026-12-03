@@ -75,10 +75,14 @@ export async function layCauHinh(): Promise<client.Configuration> {
 
   const cauHinh = new client.Configuration(sieuDuLieu, clientId, clientSecret);
 
-  // Môi trường phát triển chạy HTTP thuần. Thư viện mặc định từ chối mọi thứ không
-  // phải HTTPS, và từ chối như vậy là đúng — bản triển khai thật bắt buộc dùng HTTPS
-  // và phải bỏ dòng này đi.
-  client.allowInsecureRequests(cauHinh);
+  // Thư viện mặc định từ chối mọi lời gọi máy chủ không qua HTTPS, và từ chối như vậy là
+  // đúng. Chỉ nới phép kiểm khi chính địa chỉ nội bộ được khai là `http://`: cụm dựng thử,
+  // hoặc Keycloak cùng mạng nội bộ phía sau một proxy HTTPS. Khai `OIDC_ISSUER_INTERNAL`
+  // bằng `https://` thì phép kiểm giữ nguyên — triển khai thật đổi cấu hình, không sửa mã.
+  // Cùng cách cờ `Secure` của cookie bám theo giao thức ở `session.ts`.
+  if (issuerNoiBo.startsWith("http://")) {
+    client.allowInsecureRequests(cauHinh);
+  }
 
   bo_nho_dem = cauHinh;
   return cauHinh;

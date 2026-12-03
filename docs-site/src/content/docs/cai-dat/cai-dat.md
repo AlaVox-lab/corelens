@@ -134,12 +134,15 @@ Hệ thống không tự chặn chúng — người cài thường tạo thêm t
 2. Trong Keycloak (`http://localhost:8080`, realm `dx-os-lab`), xóa các tài khoản mẫu, chỉ giữ một tài khoản
    quản trị, rồi tạo tài khoản thật theo nhu cầu. Tắt (hoặc đổi bí mật) ba client tích hợp mẫu
    `dx-integration`, `dx-integration-truong-phong`, `dx-integration-duyet` nếu không dùng — hai client sau
-   chỉ để chạy ví dụ quy trình thứ hai
+   chỉ để chạy ví dụ quy trình thứ hai. Ở client `dx-portal`, tắt *Direct access grants* (đăng nhập thẳng
+   bằng tên và mật khẩu): realm mẫu bật nó cho bộ kiểm thử, còn cổng luôn đăng nhập qua trang Keycloak
 3. Realm mẫu đã bật chống dò mật khẩu (khóa tạm sau 10 lần sai, tự mở) và chính sách mật khẩu tối thiểu
    8 ký tự; cụm dựng trước bản đó áp bằng `python scripts/xac_thuc_hai_lop.py chong-do` (xem
    [Nâng cấp](../../cai-dat/nang-cap/)). Muốn chặt hơn, sửa *Realm settings → Security defenses* và
    *Authentication → Policies*. `sslRequired` để `none` vì cụm mẫu chạy `http://localhost`; khi đưa lên tên
-   miền có HTTPS, đổi thành `external` (hoặc `all`)
+   miền có HTTPS, đổi thành `external` (hoặc `all`). Cổng gọi Keycloak qua địa chỉ nội bộ
+   `OIDC_ISSUER_INTERNAL` (trong `infra/docker-compose.yml`): để `http://keycloak:8080/…` thì chặng đó đi
+   HTTP trong mạng nội bộ; đổi sang địa chỉ `https://` thì cổng bắt buộc HTTPS ở chặng đó, không cần sửa mã
 4. Sao lưu một lần ngay sau khi cấu hình xong — [Sao lưu và khôi phục](../../cai-dat/sao-luu/)
 
 Báo lỗ hổng bảo mật theo
