@@ -8,7 +8,7 @@
 #
 #   Trong tiến trình — TestClient với tác nhân giả như test_routes.py: mỗi đường /core/v1 trả cùng kết quả
 #     với đường cũ, đọc lẫn ghi; điểm cuối của ứng dụng minh họa không có dưới /core/v1; không token thì 401;
-#     OpenAPI có sáu nhóm "Lõi — …", không trùng mã thao tác.
+#     OpenAPI có đủ các nhóm "Lõi — …" của NHOM_LOI, không trùng mã thao tác.
 #   Tài khoản dịch vụ — token client credentials THẬT của Keycloak (client dx-integration của realm mẫu) tạo
 #     được hồ sơ và đi một bước chuyển chỉ bằng /core/v1; hồ sơ mang nhãn người gửi là tên client.
 #   Qua cổng API thật — /core/v1 không token bị cổng chặn; token của tài khoản dịch vụ qua được.
@@ -148,7 +148,7 @@ def test_openapi_nhan_loi_va_ma_thao_tac_khong_trung():
     ma = [t["operationId"] for _, _, t in _cac_thao_tac()]
     assert len(ma) == len(set(ma)), "trùng operationId"
 
-    # Sáu nhóm lõi có mô tả và đứng đầu trang tài liệu
+    # Mọi nhóm lõi có mô tả và đứng đầu trang tài liệu
     dau = [n["name"] for n in app.openapi()["tags"]][: len(NHOM_LOI)]
     assert dau == [n["name"] for n in NHOM_LOI.values()]
     assert all(n.get("description") for n in app.openapi()["tags"][: len(NHOM_LOI)])

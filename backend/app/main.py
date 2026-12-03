@@ -337,8 +337,8 @@ async def lifespan(app: FastAPI):
         tac_vu.cancel()
 
 
-# Sáu nhóm API của nền tảng lõi (#365; lưu trữ lạnh #378), mỗi nhóm một nhãn OpenAPI kèm mô tả hiện ở /docs. Khai trong
-# `openapi_tags` nên sáu nhóm này đứng đầu trang tài liệu, trước các nhóm của ứng dụng minh họa. Khóa là
+# Bảy nhóm API của nền tảng lõi (#365; lưu trữ lạnh #378; webhook #390), mỗi nhóm một nhãn OpenAPI kèm mô tả hiện ở /docs.
+# Khai trong `openapi_tags` nên các nhóm này đứng đầu trang tài liệu, trước các nhóm của ứng dụng minh họa. Khóa là
 # đoạn đường ngay sau `/core/v1`.
 NHOM_LOI: dict[str, dict[str, str]] = {
     "workflow": {
