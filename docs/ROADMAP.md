@@ -42,7 +42,7 @@ Mục tiêu: kho mã có bộ quy chuẩn đầy đủ, cả nhóm nắm đượ
 ## Giai đoạn 1 — Khảo sát và thiết kế
 
 **Trạng thái**: Hoàn thành — ADR-0007 và ADR-0008 đã chấp nhận (08/11, giảng viên xác nhận ADR-0007
-ngày 10/11); ADR-0006 navigator chấp nhận 14/11 (giảng viên xác nhận), cài ở #321; còn `CODE_OF_CONDUCT.md` ·
+ngày 10/11); ADR-0006 navigator chấp nhận 14/11 (giảng viên xác nhận), cài ở #321 ·
 **Phiên bản**: `v0.2.0`
 
 Mục tiêu: chốt toàn bộ nền tảng Open-Core và thiết kế nghiệp vụ, đủ để bắt đầu viết
@@ -52,7 +52,7 @@ mã mà không phải quay lại bàn lại.
 
 - [x] Vẽ sơ đồ luồng nghiệp vụ bằng Mermaid, lưu vào `docs/` — `docs/process-flow.md`
 - [x] Cập nhật `README.md`: mô tả đề tài, kiến trúc, phân công, hướng dẫn dựng
-- [ ] `CODE_OF_CONDUCT.md`
+- [x] `CODE_OF_CONDUCT.md`
 - [x] Hoàn thiện hệ thống nhãn bằng kịch bản tự động — `scripts/setup-labels.sh`
 
 ### 1.2. Khảo sát nền tảng Open-Core
@@ -176,7 +176,7 @@ quyết định.
 
 ## Giai đoạn 4 — Không gian I
 
-**Trạng thái**: Hoàn thành về chức năng — còn kho tri thức (#321) để ngoài phạm vi thi · **Phiên bản**:
+**Trạng thái**: Hoàn thành — kho tri thức (#321) cài thêm ở `v0.16.0` (14/11) · **Phiên bản**:
 `v0.10.0` (09/11) đưa trước thẻ gợi ý có xác nhận (#239) cùng đợt nền tảng vận hành (#243, #249, #253,
 #254); `v0.11.0` (10/11) khai phá quy trình thực tế và màn Quy trình thực tế trong cổng (#314, #315);
 `v0.12.0` (11/11) mô hình ngôn ngữ cục bộ tùy chọn và gợi ý loại, mức ưu tiên, phòng (#316, #317), mô
@@ -209,7 +209,7 @@ Mục tiêu: gắn tầng trí tuệ nhân tạo lên trên nền đã ổn đ�
 - [x] Lập chỉ mục các hồ sơ đã giải quyết, gợi ý hồ sơ tương tự ngay khi người dùng đang soạn yêu cầu
       (#319)
 - [x] Đo tỷ lệ yêu cầu được ngăn chặn nhờ gợi ý (#319)
-- [ ] Kho tri thức — nhóm đề xuất để ngoài phạm vi thi, làm khi còn thời gian (#321)
+- [x] Kho tri thức Wiki.js tùy chọn, đăng nhập một lần, bài hướng dẫn hiện cạnh hồ sơ tương tự (#321, ADR-0006, `v0.16.0`)
 
 **Tiêu chí hoàn thành giai đoạn**: gỡ tầng `I` ra thì hệ thống suy giảm rõ rệt về
 giá trị, chứ không phải không đổi gì.
@@ -223,7 +223,7 @@ yếu và gợi ý phòng dưới ngưỡng 80 % nên giữ bảng ánh xạ —
 ## Giai đoạn 5 — Thích ứng đề thi
 
 **Bắt đầu**: 15/11/2026, sau khi Ban tổ chức công bố đề thi · issue gốc #369
-**Phiên bản dự kiến**: `v1.0.0`
+**Trạng thái**: Hoàn thành · **Phiên bản**: `v1.0.0` (16/11)
 
 Đây là giai đoạn có rủi ro cao nhất và thời gian ngắn nhất.
 
@@ -241,7 +241,7 @@ ba trong bốn dịch vụ lõi; đợt này bổ sung cổng API và vẽ ranh 
 - [x] Viết lại tài liệu theo mô hình ba tầng của đề (#367)
 - [x] Lưu trữ lạnh dữ liệu lịch sử ra kho đối tượng (#378) — nguyên lý (i): mỗi tháng đã khép một bản lưu bất biến, CSV gzip kèm bản kê có mã băm, đọc lại qua `GET /core/v1/archive` và `scripts/doc_luu_tru.py`
 - [x] Trang phả hệ dữ liệu sinh từ định nghĩa (#379) — nguyên lý (iii): biểu đồ → bộ dữ liệu → view → bảng nguồn, tích hợp liên tục kiểm bằng `scripts/pha_he.py --kiem`
-- [ ] Phát hành `v1.0.0`, kiểm dựng từ tệp phát hành (#368)
+- [x] Phát hành `v1.0.0`, kiểm dựng từ tệp phát hành (#368)
 
 **Chuẩn bị trước để giảm rủi ro**: tuân thủ nghiêm nguyên tắc cấu hình thay vì mã
 cứng ở mục 5 của `ARCHITECTURE.md`. Nếu làm đúng, phần lớn công việc giai đoạn này
@@ -251,18 +251,22 @@ chỉ là thay dữ liệu.
 
 ## Giai đoạn 6 — Hoàn thiện và trình diễn
 
-**Trước 07/12/2026**
+**Trước 07/12/2026** · issue gốc #383
+**Trạng thái**: Hoàn thành phần kho mã — bản dự thi `v2.0.0` (27/11), bản hoàn thiện `v2.0.1` (05/12); còn luyện
+tập trình diễn trước chung kết 10/12
 
 ### 6.1. Rà soát tiêu chí PoF
 
-- [ ] Kho mã công khai, truy cập được không cần đăng nhập
-- [ ] Mọi tệp mã có header giấy phép SPDX
-- [ ] `LICENSE` toàn văn có mặt
-- [ ] Bản phát hành `v1.0.0` với định dạng mở
-- [ ] `docker compose up` chạy được trên máy sạch, kiểm chứng trên máy khác
-- [ ] Hướng dẫn dựng trong `README.md` chính xác
-- [ ] `docs/dependencies.md` đầy đủ, không có phụ thuộc nào bị sửa mã
-- [ ] `CHANGELOG.md` đầy đủ, sinh từ lịch sử commit
+- [x] Kho mã công khai, truy cập được không cần đăng nhập (19/11)
+- [x] Mọi tệp mã có header giấy phép SPDX — `scripts/kiem_header.py` chạy trên mỗi pull request
+- [x] `LICENSE` toàn văn có mặt, mô hình nhiều giấy phép ở `LICENSES.md` (#340)
+- [x] Bản phát hành theo phiên bản với định dạng mở — từ `v1.0.0` tới `v2.0.1`, mỗi bản đính `.tar.gz`, `SHA256SUMS`
+  và báo cáo giấy phép
+- [x] `docker compose up` chạy được trên máy sạch, kiểm chứng trên máy khác — tích hợp liên tục dựng cả cụm trên máy
+  sạch ở mỗi pull request; dựng lại từ tệp phát hành ngoài thư mục mã (#414)
+- [x] Hướng dẫn dựng trong `README.md` chính xác
+- [x] `docs/dependencies.md` đầy đủ, không có phụ thuộc nào bị sửa mã — quét giấy phép mọi gói trên tích hợp liên tục
+- [x] `CHANGELOG.md` đầy đủ, sinh từ lịch sử commit
 
 ### 6.2. Chuẩn bị trình diễn
 
@@ -275,12 +279,12 @@ chỉ là thay dữ liệu.
 
 ### 6.3. Thu hút cộng đồng
 
-- [ ] `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` đầy đủ
-- [ ] Nhãn `good first issue` và `help wanted` có issue thật
-- [ ] Trang tài liệu kỹ thuật dựng từ thư mục `docs/`
+- [x] `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` đầy đủ
+- [x] Nhãn `good first issue` và `help wanted` có issue thật (#425, #451, #481)
+- [x] Trang tài liệu `docs-site/` theo người đọc, dẫn sang tài liệu kỹ thuật trong `docs/` (#279)
 - [x] `README.en.md` cho người không đọc tiếng Việt, hai README dẫn qua lại (#380)
-- [ ] Trang tài liệu đăng công khai, ô Website của kho trỏ tới (#381) — cấu hình và hướng dẫn đăng đã có
-  (`CONTRIBUTING.md` mục 7.1), chờ kho công khai
+- [x] Trang tài liệu đăng công khai tại https://alavox-lab.github.io/corelens/, ô Website của kho trỏ tới (#381); trang
+  đầu giới thiệu sản phẩm, có trang Tải về (#589)
 - [x] Linter Python và TypeScript cho mọi pull request; toàn bộ kịch bản giao diện cho pull request vào
   `main` (#382)
 

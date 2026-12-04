@@ -1,6 +1,6 @@
 {
   "name": "dx-os-lab-docs",
-  "version": "0.7.0",
+  "version": "2.0.1",
   "private": true,
   "license": "MIT",
   "description": "Trang tài liệu của Corelens, dựng bằng Starlight",

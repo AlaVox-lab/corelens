@@ -657,6 +657,7 @@ corelens/
 │   └── goi-loi/                 # [core] ứng dụng khác gọi API của lõi /core/v1 bằng tài khoản dịch vụ (#365)
 ├── docs-site/                   # trang tài liệu theo người đọc, dựng bằng Starlight (#279)
 │   ├── src/content/docs/        # mỗi trang một tệp Markdown; dẫn sang docs/, không chép lại
+│   ├── src/pages/               # trang giới thiệu (trang đầu) và trang Tải về, ngoài Starlight (#589)
 │   └── package-lock.json        # TỆP KHÓA PHIÊN BẢN, bắt buộc commit
 ├── infra/                       # dựng cả cụm bằng một lệnh
 │   ├── docker-compose.yml

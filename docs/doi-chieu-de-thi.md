@@ -3,7 +3,7 @@
 > **Mục đích**: đặt từng yêu cầu của đề thi cạnh hiện trạng dự án — đáp ứng bằng gì, nằm ở đâu, còn
 > thiếu gì, phần nào để ngoài phạm vi và vì sao.
 >
-> **Issue liên quan**: #363 (issue gốc #369) · **Đối chiếu trên bản**: `v2.0.0` · **Ngày**: 2026-12-03
+> **Issue liên quan**: #363 (issue gốc #369) · **Đối chiếu trên bản**: `v2.0.1` · **Ngày**: 2026-12-05
 >
 > Tệp này cập nhật khi từng issue của Giai đoạn 5 hoàn thành. Cột *Hiện trạng* chỉ ghi điều đã có trong
 > mã; việc dự định làm nằm ở cột *Việc còn lại*.
@@ -80,7 +80,7 @@ Yêu cầu "ít nhất một ứng dụng minh họa" đã đạt.
 |---|---|
 | Giấy phép OSI, ghi trong từng tệp mã, có toàn văn | Đạt — `LICENSES.md`, `scripts/kiem_header.py` chạy trong CI |
 | Mã nguồn truy cập tự do trên Internet | Đạt — kho công khai [`AlaVox-lab/corelens`](https://github.com/AlaVox-lab/corelens) trên GitHub |
-| Có bản phát hành theo phiên bản, định dạng mở | Đạt — 29 bản theo phiên bản ngữ nghĩa; bản dự thi `v2.0.0` đính `corelens-2.0.0.tar.gz`, `SHA256SUMS` và báo cáo giấy phép |
+| Có bản phát hành theo phiên bản, định dạng mở | Đạt — 30 bản theo phiên bản ngữ nghĩa; bản mới nhất `v2.0.1` đính `corelens-2.0.1.tar.gz`, `SHA256SUMS` và báo cáo giấy phép; trang Tải về của trang tài liệu dẫn thẳng tới ba tệp đó |
 | Dựng được từ mã nguồn, có hướng dẫn | Đạt — README mục Chạy thử; đã kiểm dựng lại từ tệp phát hành (#368) |
 | Làm rõ thư viện, không sửa mã bên thứ ba | Đạt — `docs/dependencies.md`, `NOTICE` |
 | Có bug tracker, nhật ký thay đổi, README | Đạt |

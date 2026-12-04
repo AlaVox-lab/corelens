@@ -1,6 +1,6 @@
 {
   "name": "dx-os-lab-e2e",
-  "version": "0.7.0",
+  "version": "2.0.1",
   "private": true,
   "license": "MIT",
   "description": "Kịch bản kiểm tra giao diện qua đăng nhập thật (#238)",

@@ -191,11 +191,11 @@ của cụm.
 | @fontsource/be-vietnam-pro | `5.3.0` | OFL-1.1 | Có | Có | Phông Be Vietnam Pro của nhận diện, tự lưu trữ trong bản dựng thay vì gọi máy chủ phông bên ngoài. Dùng chung cho trang giới thiệu và trang tài liệu |
 | @fontsource/ibm-plex-mono | `5.3.0` | OFL-1.1 | Có | Có | Phông chữ đều IBM Plex Mono của nhận diện cho khối lệnh và mã, tự lưu trữ như trên |
 
-Chọn bản đã phát hành ít nhất hai tuần khi thêm (01/11/2026). Toàn bộ cây có **352 gói**, rà giấy
+Chọn bản đã phát hành ít nhất hai tuần khi thêm (01/11/2026). Toàn bộ cây có **354 gói**, rà giấy
 phép bằng siêu dữ liệu trong tệp khóa: 283 MIT, 16 Apache-2.0, 12 MPL-2.0 (`lightningcss`), 10
 LGPL-3.0-or-later (`@img/sharp-libvips-*`, tùy chọn) cùng 4 gói `@img/sharp-*` mang Apache-2.0 và
 LGPL, 9 ISC, 8 BSD-2-Clause, 3 BSD-3-Clause, 3 BlueOak-1.0.0, 2 CC0-1.0 (`mdn-data`, dữ liệu thuộc
-tính CSS), 1 Python-2.0, 1 0BSD. `lightningcss` và `sharp` giải thích ở mục Lưu ý về giấy phép copyleft.
+tính CSS), 2 OFL-1.1 (hai gói phông Fontsource), 1 Python-2.0, 1 0BSD. `lightningcss` và `sharp` giải thích ở mục Lưu ý về giấy phép copyleft.
 
 ---
 
