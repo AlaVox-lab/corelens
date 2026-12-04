@@ -34,7 +34,7 @@ người đại diện cho dự án ở nơi công cộng.
 
 ## Báo cáo
 
-Hành vi vi phạm báo riêng cho người điều phối kho mã
+Hành vi vi phạm báo riêng cho trưởng nhóm
 [@AlaVox-lab](https://github.com/AlaVox-lab) hoặc giảng viên hướng dẫn
 [@tranphuocduc1998](https://github.com/tranphuocduc1998). Mọi báo cáo được xem xét nhanh và công bằng;
 người duy trì giữ kín danh tính người báo cáo.
