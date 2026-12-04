@@ -40,11 +40,13 @@ Sinh viên Việt Nam 2026.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/nhan-dien/kien-truc-vi-toi.svg">
-  <img src="docs/nhan-dien/kien-truc-vi-sang.svg" alt="Sơ đồ kiến trúc Corelens: người dùng vào qua cổng người dùng, ứng dụng khác gọi /core/v1 qua cổng API; dịch vụ ứng dụng do nhóm tự viết chạy quy trình trên các nền tảng lắp ghép Keycloak, PostgreSQL, SeaweedFS và Apache Superset; dịch vụ khai phá đọc nhật ký sự kiện trong PostgreSQL rồi trả kết quả về dịch vụ ứng dụng." width="100%">
+  <img src="docs/nhan-dien/kien-truc-vi-sang.svg" alt="Sơ đồ kiến trúc Corelens: người dùng vào qua cổng người dùng, ứng dụng khác gọi /core/v1 qua cổng API; dịch vụ ứng dụng do nhóm tự viết chạy quy trình trên các nền tảng lắp ghép Keycloak, PostgreSQL, SeaweedFS và Apache Superset; dịch vụ khai phá đọc nhật ký sự kiện trong PostgreSQL rồi trả kết quả về dịch vụ ứng dụng; các dịch vụ tùy chọn llama.cpp, Wiki.js, ClamAV và Mailpit bật bằng hồ sơ Compose." width="100%">
 </picture>
 
-Lõi lắp ghép Keycloak, Apache APISIX, PostgreSQL, SeaweedFS và Apache Superset quanh một engine quy trình
-nhóm tự viết: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Đáp ứng từng yêu cầu của đề thi:
+Lõi lắp ghép Keycloak, Apache APISIX, PostgreSQL kèm pgvector, SeaweedFS và Apache Superset quanh một engine
+quy trình nhóm tự viết: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Bật thêm khi cần bằng hồ sơ Compose:
+mô hình ngôn ngữ llama.cpp chạy Qwen2.5, kho tri thức Wiki.js, quét mã độc ClamAV, hộp thư thử
+Mailpit. Đáp ứng từng yêu cầu của đề thi:
 [`docs/doi-chieu-de-thi.md`](docs/doi-chieu-de-thi.md).
 
 ## Chạy thử
@@ -98,7 +100,7 @@ Việt Nam 2026.
 | Vai trò | Thành viên | Tài khoản |
 |---|---|---|
 | Giảng viên hướng dẫn | ThS. Trần Phước Đức (Viện Công nghệ số) | [`@tranphuocduc1998`](https://github.com/tranphuocduc1998) |
-| Điều phối kho mã | Nguyễn Thanh Sơn | [`@AlaVox-lab`](https://github.com/AlaVox-lab) |
+| Trưởng nhóm | Nguyễn Thanh Sơn | [`@AlaVox-lab`](https://github.com/AlaVox-lab) |
 | Thành viên | Nguyễn Thanh Nguyên | [`@NguyentimAnh`](https://github.com/NguyentimAnh) |
 | Thành viên | Hoàng Xuân Hùng | [`@Hunghoang88-code`](https://github.com/Hunghoang88-code) |
 

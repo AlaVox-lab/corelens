@@ -1,0 +1,72 @@
+---
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 AlaVox-lab
+//
+// Thanh trên của mọi trang tài liệu Starlight, thay bản mặc định qua `components.Header` trong astro.config.mjs.
+// Giữ đủ thứ của bản mặc định (tên trang, ô tìm kiếm, GitHub, chọn sáng/tối) và thêm ba lối chính giống trang
+// giới thiệu, để từ trang tài liệu nào cũng quay về được trang giới thiệu và trang Tải về.
+import Search from "@astrojs/starlight/components/Search.astro";
+import SiteTitle from "@astrojs/starlight/components/SiteTitle.astro";
+import SocialIcons from "@astrojs/starlight/components/SocialIcons.astro";
+import ThemeSelect from "@astrojs/starlight/components/ThemeSelect.astro";
+import DieuHuong from "./DieuHuong.astro";
+
+const goc = import.meta.env.BASE_URL.replace(/\/$/, "");
+const duong = Astro.url.pathname.slice(goc.length).replace(/^\//, "");
+const hienTai = /^(bat-dau|huong-dan)\//.test(duong) ? "huong-dan" : "tai-lieu";
+---
+
+<div class="dau-trang">
+  <div class="dau-trang__ten sl-flex">
+    <SiteTitle />
+  </div>
+  <DieuHuong hienTai={hienTai} class="dau-trang__loi" />
+  <div class="dau-trang__tim sl-flex print:hidden">
+    <Search />
+  </div>
+  <div class="sl-hidden md:sl-flex print:hidden dau-trang__phai">
+    <div class="sl-flex dau-trang__mxh">
+      <SocialIcons />
+    </div>
+    <ThemeSelect />
+  </div>
+</div>
+
+<style>
+  .dau-trang {
+    display: flex;
+    gap: var(--sl-nav-gap);
+    align-items: center;
+    height: 100%;
+  }
+  .dau-trang__ten {
+    overflow: clip;
+    padding: 0.25rem;
+    margin: -0.25rem;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+  .dau-trang__tim {
+    flex: 1;
+    justify-content: center;
+  }
+  .dau-trang__phai,
+  .dau-trang__mxh {
+    gap: 1rem;
+    align-items: center;
+  }
+  .dau-trang__mxh::after {
+    content: "";
+    height: 2rem;
+    border-inline-end: 1px solid var(--sl-color-gray-5);
+  }
+  .dau-trang :global(.dau-trang__loi) {
+    display: none;
+    margin-inline-start: 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    .dau-trang :global(.dau-trang__loi) {
+      display: flex;
+    }
+  }
+</style>

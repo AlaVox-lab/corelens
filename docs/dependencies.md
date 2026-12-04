@@ -188,6 +188,8 @@ của cụm.
 |---|---|---|---|---|---|
 | astro | `7.3.8` | MIT | Có | Có | Bộ dựng trang tĩnh. Cần Node.js 22.12 trở lên |
 | @astrojs/starlight | `0.42.6` | MIT | Có | Có | Giao diện trang tài liệu, tìm kiếm cục bộ qua Pagefind (MIT), chế độ sáng và tối. Chọn thay Material for MkDocs vì dự án đó vào chế độ chỉ bảo trì từ 11/2025 |
+| @fontsource/be-vietnam-pro | `5.3.0` | OFL-1.1 | Có | Có | Phông Be Vietnam Pro của nhận diện, tự lưu trữ trong bản dựng thay vì gọi máy chủ phông bên ngoài. Dùng chung cho trang giới thiệu và trang tài liệu |
+| @fontsource/ibm-plex-mono | `5.3.0` | OFL-1.1 | Có | Có | Phông chữ đều IBM Plex Mono của nhận diện cho khối lệnh và mã, tự lưu trữ như trên |
 
 Chọn bản đã phát hành ít nhất hai tuần khi thêm (01/11/2026). Toàn bộ cây có **352 gói**, rà giấy
 phép bằng siêu dữ liệu trong tệp khóa: 283 MIT, 16 Apache-2.0, 12 MPL-2.0 (`lightningcss`), 10
@@ -305,6 +307,19 @@ License 1.1** (OSI công nhận, cho phép dùng phông trong ảnh mà không r
 trong ảnh PNG đã xuất; thư mục nhận diện không chứa tệp phông. Sơ đồ kiến trúc trong README
 (`docs/nhan-dien/kien-truc-*.svg`, #566) dùng **Be Vietnam Pro** và **IBM Plex Mono**, cùng giấy phép **SIL Open
 Font License 1.1**; chữ đã đổi thành nét vẽ trong SVG, kho không chứa tệp phông.
+
+Trang giới thiệu và trang Tải về của trang tài liệu (`docs-site/src/pages/`) dùng:
+
+- **Ảnh chụp cổng và mảnh giao diện** (`docs-site/src/assets/gioi-thieu/`): nhóm chụp từ cụm trình diễn với dữ liệu
+  mẫu, theo MIT như kho.
+- **Video giới thiệu** (`docs-site/public/video/corelens-gioi-thieu.mp4`, 55 giây, 1280×720): nhóm dựng, theo MIT như
+  kho. Bản trong kho **không kèm tiếng** — bản gốc có nhạc nền theo giấy phép riêng của kho nhạc, không phải giấy phép
+  nguồn mở, nên không đưa vào kho.
+- **Biểu tượng của các nền tảng** (`docs-site/src/assets/bieu-tuong/`): Keycloak lấy từ simple-icons 16.30.0, còn
+  PostgreSQL, Apache Superset, Python, Docker, GitHub lấy từ bộ SVG Logos của Gil Barbara (commit `d6960edc1b73`) —
+  cả hai bộ theo **CC0-1.0**, chép nguyên. Tên và logo là nhãn hiệu của chủ sở hữu, chỉ dùng để gọi đúng nền tảng mà
+  cụm thật sự chạy; trang ghi điều đó ở chân trang.
+- **Biểu tượng giao diện** lấy từ bộ có sẵn của Starlight (MIT), không thêm gói biểu tượng nào.
 
 ---
 

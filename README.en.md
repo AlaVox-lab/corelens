@@ -41,11 +41,13 @@ sample data) · Entry for the Open Source Software track of the Vietnam Student 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/nhan-dien/kien-truc-en-toi.svg">
-  <img src="docs/nhan-dien/kien-truc-en-sang.svg" alt="Corelens architecture: people come in through the user portal and other applications call /core/v1 through the API gateway; the application service written by the team runs the workflow on the assembled platforms Keycloak, PostgreSQL, SeaweedFS and Apache Superset; the process mining service reads the event log in PostgreSQL and returns its results to the application service." width="100%">
+  <img src="docs/nhan-dien/kien-truc-en-sang.svg" alt="Corelens architecture: people come in through the user portal and other applications call /core/v1 through the API gateway; the application service written by the team runs the workflow on the assembled platforms Keycloak, PostgreSQL, SeaweedFS and Apache Superset; the process mining service reads the event log in PostgreSQL and returns its results to the application service; the optional services llama.cpp, Wiki.js, ClamAV and Mailpit are switched on through Compose profiles." width="100%">
 </picture>
 
-The core assembles Keycloak, Apache APISIX, PostgreSQL, SeaweedFS and Apache Superset around a workflow
-engine written by the team: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). How each requirement of the
+The core assembles Keycloak, Apache APISIX, PostgreSQL with pgvector, SeaweedFS and Apache Superset around a
+workflow engine written by the team: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Optional services, switched on
+through Compose profiles: the llama.cpp language model running Qwen2.5, the Wiki.js knowledge base,
+ClamAV malware scanning and the Mailpit test mailbox. How each requirement of the
 competition brief is met: [`docs/doi-chieu-de-thi.md`](docs/doi-chieu-de-thi.md).
 
 ## Try it
@@ -99,7 +101,7 @@ the Vietnam Student Informatics Olympiad 2026.
 | Role | Member | Account |
 |---|---|---|
 | Faculty advisor | MSc. Trần Phước Đức (Institute of Digital Technology) | [`@tranphuocduc1998`](https://github.com/tranphuocduc1998) |
-| Repository coordinator | Nguyễn Thanh Sơn | [`@AlaVox-lab`](https://github.com/AlaVox-lab) |
+| Team lead | Nguyễn Thanh Sơn | [`@AlaVox-lab`](https://github.com/AlaVox-lab) |
 | Member | Nguyễn Thanh Nguyên | [`@NguyentimAnh`](https://github.com/NguyentimAnh) |
 | Member | Hoàng Xuân Hùng | [`@Hunghoang88-code`](https://github.com/Hunghoang88-code) |
 

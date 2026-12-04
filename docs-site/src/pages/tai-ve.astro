@@ -1,0 +1,124 @@
+---
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 AlaVox-lab
+//
+// Trang Tải về: bản phát hành mới nhất và ba cách cài. Số phiên bản và ngày phát hành đọc từ CHANGELOG.md của kho
+// lúc dựng trang (mục `## [x.y.z] - yyyy-mm-dd` đầu tiên), nên mỗi lần phát hành không phải sửa trang này.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { Icon } from "@astrojs/starlight/components";
+import TrangGioiThieu from "../layouts/TrangGioiThieu.astro";
+import ChanTrang from "../components/ChanTrang.astro";
+import docker from "../assets/bieu-tuong/docker.svg";
+
+const nhatKy = readFileSync(resolve(process.cwd(), "..", "CHANGELOG.md"), "utf-8");
+const ban = nhatKy.match(/^## \[(\d+\.\d+\.\d+)\] - (\d{4})-(\d{2})-(\d{2})/m);
+if (!ban) throw new Error("CHANGELOG.md không có mục phiên bản nào dạng `## [x.y.z] - yyyy-mm-dd`");
+const [, phienBan, nam, thang, ngay] = ban;
+const kho = "https://github.com/AlaVox-lab/corelens";
+const taiVe = (tep: string) => `${kho}/releases/download/v${phienBan}/${tep}`;
+const goc = import.meta.env.BASE_URL.replace(/\/$/, "");
+const td = (p: string) => `${goc}/${p}`;
+---
+
+<TrangGioiThieu
+  tieuDe="Tải Corelens — bản phát hành và cách cài"
+  moTa="Tải bản phát hành mới nhất của Corelens, kiểm mã băm SHA-256, cài từ tệp nén hoặc từ mã nguồn bằng Docker Compose, bật thêm các dịch vụ tùy chọn."
+  hienTai="tai-ve"
+>
+  <main id="noi-dung">
+    <section class="hero dl-head" style="--h:1" data-enter aria-labelledby="hero-h">
+      <div class="wrap">
+        <div class="grid" style="align-items:start">
+          <div class="hero__text dl-text">
+            <h1 id="hero-h">Tải Corelens</h1>
+            <p class="hero__lead">
+              Mỗi bản phát hành có tệp nén mã nguồn, mã băm SHA-256 để kiểm tệp tải về, và báo cáo giấy phép của mọi phụ
+              thuộc. Cài bằng Docker Compose trên Windows, macOS hay Linux.
+            </p>
+            <p class="hero__note"><img src={docker.src} alt="" aria-hidden="true" width="18" height="18" />Docker Engine 24 trở lên, Compose v2</p>
+          </div>
+          <div class="release" role="region" aria-label="Bản phát hành mới nhất">
+            <div class="release__top">
+              <div>
+                <b>Corelens {phienBan}</b>
+                <p class="small">Phát hành {ngay}/{thang}/{nam}</p>
+              </div>
+              <a class="btn btn--sm btn--ghost" href={`${kho}/releases`}>Mọi bản phát hành</a>
+            </div>
+            <a class="asset" href={taiVe(`corelens-${phienBan}.tar.gz`)}>
+              <Icon name="download" />
+              <span><b>corelens-{phienBan}.tar.gz</b><span class="asset__d">Mã nguồn kèm cấu hình cụm, sẵn để dựng</span></span>
+            </a>
+            <a class="asset" href={taiVe("SHA256SUMS")}>
+              <Icon name="approve-check" />
+              <span><b>SHA256SUMS</b><span class="asset__d">Mã băm để kiểm tệp nén còn nguyên</span></span>
+            </a>
+            <a class="asset" href={taiVe("bao-cao-giay-phep.md")}>
+              <Icon name="document" />
+              <span><b>bao-cao-giay-phep.md</b><span class="asset__d">Giấy phép của từng gói phụ thuộc, sinh tự động</span></span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="be-mat" id="tai-ve-buoc" style="--h:1" aria-labelledby="buoc-h">
+      <div class="wrap">
+        <h2 class="h2" id="buoc-h">Ba cách cài</h2>
+        <ol class="grid steps">
+          <li>
+            <span class="num">01</span>
+            <h3>Từ bản phát hành</h3>
+            <p>Kiểm mã băm rồi giải nén. Tệp giải ra thư mục <code>corelens-{phienBan}</code>.</p>
+            <div class="code"><pre>sha256sum -c SHA256SUMS
+tar -xzf corelens-{phienBan}.tar.gz
+cd corelens-{phienBan}/infra
+cp .env.example .env
+docker compose --env-file .env up -d --build</pre></div>
+          </li>
+          <li>
+            <span class="num">02</span>
+            <h3>Từ mã nguồn</h3>
+            <p>Lấy nhánh <code>main</code>, nơi mọi bản phát hành được gắn thẻ.</p>
+            <div class="code"><pre>git clone https://github.com/AlaVox-lab/corelens.git
+cd corelens/infra
+cp .env.example .env
+docker compose --env-file .env up -d --build</pre></div>
+          </li>
+          <li>
+            <span class="num">03</span>
+            <h3>Thêm dịch vụ tùy chọn</h3>
+            <p>Mỗi nhóm bật bằng một hồ sơ Compose; không bật thì cổng vẫn chạy đủ luồng thủ công.</p>
+            <div class="code"><pre><span class="c"># mô hình ngôn ngữ, kho tri thức,</span>
+<span class="c"># quét mã độc, hộp thư thử</span>
+docker compose --env-file .env \
+  --profile tri-tue --profile tri-thuc \
+  --profile quet-tep --profile thu-thu \
+  up -d</pre></div>
+          </li>
+        </ol>
+        <ul class="grid need">
+          <li><b>8 GB RAM</b><span>trên máy, cấp cho Docker tối thiểu 4 GB</span></li>
+          <li><b>10 GB</b><span>ổ trống cho ảnh dịch vụ và dữ liệu</span></li>
+          <li><b>10–20 phút</b><span>cho lần dựng đầu, các lần sau nhanh hơn</span></li>
+          <li><b>13 tài khoản mẫu</b><span>đăng nhập thử, mật khẩu công khai trong tài liệu</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <ChanTrang>
+    <h2 class="close__h" id="chay-thu-h" slot="tieu-de">Cài xong, đi trọn <em>một hồ sơ</em></h2>
+    <div class="close__body">
+      <p class="lead">
+        Mở <code>http://localhost:3000</code>, đăng nhập bằng tài khoản điều phối viên mẫu, rồi theo bài bắt đầu nhanh để đưa
+        một hồ sơ qua cả bốn vai.
+      </p>
+      <div class="close__acts">
+        <a class="btn" href={td("bat-dau/bat-dau-nhanh/")}>Đọc bắt đầu nhanh<Icon name="right-arrow" /></a>
+        <a class="btn btn--ghost" href={td("cai-dat/su-co/")}>Xử lý sự cố khi cài</a>
+      </div>
+    </div>
+  </ChanTrang>
+</TrangGioiThieu>

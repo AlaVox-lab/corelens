@@ -6,6 +6,8 @@
  * hình của trang chủ tài liệu. */
 
 :root {
+  --sl-font: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  --sl-font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
   --sl-color-accent-low: #23264a;
   --sl-color-accent: #8b93f8;
   --sl-color-accent-high: #c7cbfb;
