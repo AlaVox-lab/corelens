@@ -1,0 +1,395 @@
+---
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 AlaVox-lab
+//
+// Trang giới thiệu Corelens — trang đầu của trang tài liệu. Mỗi mục một màn hình: đầu trang với cụm mảnh giao
+// diện thật, video một phút, rồi năm điều Corelens làm (mỗi điều kèm ảnh chụp cổng ở cả nền sáng lẫn tối), lõi
+// /core/v1, lưới các nền tảng lắp ghép và lệnh dựng cụm. Trang tài liệu cũ nằm ở /tai-lieu/.
+import type { ImageMetadata } from "astro";
+import { Icon } from "@astrojs/starlight/components";
+import TrangGioiThieu from "../layouts/TrangGioiThieu.astro";
+import ChanTrang from "../components/ChanTrang.astro";
+import NutDung from "../components/NutDung.astro";
+import dieuPhoiSang from "../assets/gioi-thieu/man/dieu-phoi-sang.webp";
+import dieuPhoiToi from "../assets/gioi-thieu/man/dieu-phoi-toi.webp";
+import phongBanSang from "../assets/gioi-thieu/man/phong-ban-sang.webp";
+import phongBanToi from "../assets/gioi-thieu/man/phong-ban-toi.webp";
+import quyTrinhSang from "../assets/gioi-thieu/man/quy-trinh-sang.webp";
+import quyTrinhToi from "../assets/gioi-thieu/man/quy-trinh-toi.webp";
+import poster from "../assets/gioi-thieu/video-poster.webp";
+import keycloak from "../assets/bieu-tuong/keycloak.svg";
+import postgres from "../assets/bieu-tuong/postgres.svg";
+import superset from "../assets/bieu-tuong/apache-superset-icon.svg";
+import python from "../assets/bieu-tuong/python.svg";
+import docker from "../assets/bieu-tuong/docker.svg";
+
+const tatCaManh = import.meta.glob<ImageMetadata>("../assets/gioi-thieu/manh/*.webp", { eager: true, import: "default" });
+const manh = (ten: string) => tatCaManh[`../assets/gioi-thieu/manh/${ten}.webp`].src;
+const tatCaDai = import.meta.glob<ImageMetadata>("../assets/gioi-thieu/dai/*.webp", { eager: true, import: "default" });
+const dai = (ten: string, nen: "sang" | "toi") => tatCaDai[`../assets/gioi-thieu/dai/${ten}-${nen}.webp`].src;
+// Hai hàng ảnh trôi ngang ngược chiều nhau: mỗi ảnh là một màn thật của cổng, bấm vào mở bài hướng dẫn của màn đó
+const hangMan = [
+  [
+    ["trang-chu-nguoi-gui", "Trang chủ người gửi", "huong-dan/nguoi-gui/"],
+    ["gui-yeu-cau", "Gửi yêu cầu", "huong-dan/nguoi-gui/"],
+    ["chi-tiet-ho-so", "Chi tiết hồ sơ", "huong-dan/nguoi-gui/"],
+    ["trang-chu-dieu-phoi", "Trang chủ điều phối", "huong-dan/dieu-phoi-vien/"],
+    ["xem-nhanh", "Xem nhanh hồ sơ", "huong-dan/dieu-phoi-vien/"],
+    ["bao-cao", "Báo cáo", "tham-khao/pha-he-du-lieu/"],
+  ],
+  [
+    ["kanban", "Bảng Kanban phòng ban", "huong-dan/phong-ban/"],
+    ["uy-quyen", "Ủy quyền khi vắng", "huong-dan/uy-quyen/"],
+    ["he-thong", "Màn Hệ thống", "quan-tri/he-thong/"],
+    ["cau-hinh-quy-trinh", "Cấu hình quy trình", "quan-tri/man-cau-hinh/"],
+    ["hop-thu", "Hộp thư", "huong-dan/trao-doi/"],
+    ["thong-bao", "Thông báo", "huong-dan/trao-doi/"],
+  ],
+] as const;
+const goc = import.meta.env.BASE_URL.replace(/\/$/, "");
+const td = (p: string) => `${goc}/${p}`;
+
+const boManh = [
+  [
+    ["loai_1_chon", "Ô chọn loại yêu cầu Sự cố thiết bị, cam kết 8 giờ làm việc", "left:4%;top:5%;width:62%"],
+    ["the_submitted", "Thẻ hồ sơ YC-2026-0580 ở trạng thái Đã gửi", "left:4%;top:44%;width:92%"],
+    ["form_nut_nhan", "Nút Quay lại và Gửi yêu cầu", "left:50%;top:83%;width:46%"],
+  ],
+  [
+    ["goiy_panel", "Bảng phân loại có gợi ý loại và mức ưu tiên, nút xác nhận phân loại", "left:4%;top:5%;width:64%"],
+    ["giu_2", "Người giữ hồ sơ: điều phối viên", "left:60%;top:63%;width:36%"],
+    ["the_classified", "Thẻ hồ sơ ở trạng thái Đã phân loại", "left:4%;top:76%;width:92%"],
+  ],
+  [
+    ["han_qua", "Hạn xử lý: quá hạn 18 phút làm việc", "left:4%;top:5%;width:80%"],
+    ["chip_leothang", "Nhãn Đã leo thang", "left:4%;top:39%;width:46%"],
+    ["the_escalated", "Thẻ hồ sơ ở trạng thái Đã leo thang", "left:4%;top:54%;width:92%"],
+    ["giu_tp", "Người giữ hồ sơ: trưởng phòng", "left:46%;top:82%;width:50%"],
+  ],
+  [
+    ["nut_nghen", "Điểm nghẽn Chờ bổ sung thông tin: 179 lượt, chờ 11 giờ 17 phút", "left:4%;top:5%;width:56%"],
+    ["thongbao_tp", "Thư thông báo có việc chờ", "left:16%;top:42%;width:80%"],
+    ["the_done", "Thẻ hồ sơ ở trạng thái Hoàn tất", "left:4%;top:76%;width:92%"],
+  ],
+];
+
+const nenTang = [
+  { anh: keycloak.src, icon: null, ten: "Đăng nhập một lần", mo: "Keycloak qua OIDC, xác thực hai lớp, chống dò mật khẩu", href: "cai-dat/xac-thuc-hai-lop/" },
+  { anh: null, icon: "padlock", ten: "Cổng API", mo: "Apache APISIX kiểm token tại biên, giới hạn tốc độ", href: "tham-khao/api/" },
+  { anh: postgres.src, icon: null, ten: "Một nguồn dữ liệu", mo: "PostgreSQL 16 kèm pgvector cho hồ sơ tương tự", href: "tham-khao/tu-dien-du-lieu/" },
+  { anh: superset.src, icon: null, ten: "Báo cáo nhúng", mo: "Apache Superset trong cổng, đọc bằng tài khoản chỉ đọc", href: "tham-khao/pha-he-du-lieu/" },
+  { anh: null, icon: "document", ten: "Tệp đính kèm", mo: "SeaweedFS qua S3, quét mã độc bằng ClamAV", href: "cai-dat/thu-va-quet-tep/" },
+  { anh: python.src, icon: null, ten: "Khai phá quy trình", mo: "PM4Py trong dịch vụ riêng theo AGPL-3.0", href: "huong-dan/quy-trinh-thuc-te/" },
+  { anh: null, icon: "notes", ten: "Nhật ký chỉ ghi thêm", mo: "Giờ UTC, xuất CSV và JSON, lưu trữ lạnh theo tháng", href: "quan-tri/he-thong/" },
+  { anh: null, icon: "random", ten: "Ủy quyền khi vắng", mo: "Người cùng phòng làm thay, nhật ký ghi làm thay cho ai", href: "huong-dan/uy-quyen/" },
+  { anh: null, icon: "link", ten: "Webhook có chữ ký", mo: "Báo sự kiện sang hệ thống khác, thử lại lùi dần", href: "quan-tri/he-thong/" },
+  { anh: null, icon: "open-book", ten: "Kho tri thức", mo: "Wiki.js đăng nhập một lần, bài hiện lúc soạn yêu cầu", href: "cai-dat/kho-tri-thuc/" },
+  { anh: null, icon: "database", ten: "Sao lưu và nâng cấp", mo: "Sao lưu một lần cả dữ liệu lẫn tệp, lên bản mới giữ dữ liệu", href: "cai-dat/sao-luu/" },
+  { anh: null, icon: "laptop", ten: "Mô hình chạy trên máy", mo: "llama.cpp với Qwen2.5, không gửi dữ liệu ra ngoài", href: "cai-dat/mo-hinh-ngon-ngu/" },
+] as const;
+---
+
+<TrangGioiThieu
+  tieuDe="Corelens — cổng vận hành yêu cầu nội bộ nguồn mở"
+  moTa="Corelens là cổng vận hành yêu cầu nội bộ nguồn mở: báo hỏng, cấp quyền, giấy xác nhận và mua sắm đi theo một quy trình khai trong dữ liệu, ghi nhật ký sự kiện và tự khai phá quy trình thực tế."
+>
+  <main id="noi-dung">
+    <section class="hero" style="--h:1" data-enter aria-labelledby="hero-h">
+      <div class="wrap">
+        <div class="grid hero__grid">
+          <div class="hero__text">
+            <h1 id="hero-h">Cổng vận hành yêu cầu nội bộ</h1>
+            <p class="hero__lead">
+              Nguồn mở cho doanh nghiệp. Báo hỏng, xin quyền, giấy xác nhận, đề xuất mua sắm đi chung một quy trình khai
+              trong dữ liệu.
+            </p>
+            <p class="hero__note"><img src={docker.src} alt="" aria-hidden="true" width="18" height="18" />8 dịch vụ · một lệnh Docker Compose</p>
+          </div>
+
+          <div class="collage" role="group" aria-label="Một hồ sơ đi qua Corelens: gửi, phân loại, quá hạn, khai phá">
+            {
+              boManh.map((bo) => (
+                <div class="set">
+                  {bo.map(([ten, alt, kieu]) => (
+                    <img class="piece" src={manh(ten)} alt={alt} style={kieu} decoding="async" />
+                  ))}
+                </div>
+              ))
+            }
+            <NutDung />
+          </div>
+
+          <div class="hero__act">
+            <a class="btn btn--xl" href="#chay-thu">Chạy thử bằng một lệnh<Icon name="right-arrow" /></a>
+            <p class="small">Giấy phép MIT và AGPL-3.0</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="phim be-mat" id="video" style="--h:1" aria-labelledby="video-h">
+      <div class="wrap">
+        <div class="phim__dau">
+          <h2 class="h2" id="video-h">Một hồ sơ, từ lúc gửi tới lúc xong</h2>
+          <p class="lead">
+            Một ca laptop hỏng đi qua người gửi, điều phối viên, trưởng phòng và người xử lý. Ai cũng thấy hồ sơ đang ở đâu,
+            ai đang giữ, còn bao lâu tới hạn.
+          </p>
+        </div>
+        <div class="phim__vien">
+          <div class="phim__khung">
+            <video
+              data-phim
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              disablepictureinpicture
+              poster={poster.src}
+              aria-label="Video giới thiệu Corelens, 55 giây, không lời, tự chạy lặp lại"
+            >
+              <source src={td("video/corelens-gioi-thieu.mp4")} type="video/mp4" />
+            </video>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature" id="dieu-phoi" style="--h:1" aria-labelledby="dieu-phoi-h">
+      <div class="wrap">
+        <div class="grid">
+          <div class="feature__text">
+            <h2 class="h2" id="dieu-phoi-h">Mỗi hồ sơ tới đúng phòng</h2>
+            <p class="lead">
+              Nhân viên gửi về một chỗ. Điều phối viên phân loại, đặt mức ưu tiên và chọn phòng xử lý cho từng hồ sơ, hay cả
+              lô một lần.
+            </p>
+            <ul class="facts">
+              <li><Icon name="code-branch" /><span><b>Bốn vai trên một hồ sơ:</b> người gửi, điều phối viên, trưởng phòng, người xử lý.</span></li>
+              <li><Icon name="random" /><span><b>Phòng nhận sai chuyên môn</b> trả lại kèm lý do, hồ sơ về hàng chờ điều phối.</span></li>
+            </ul>
+            <a class="link" href={td("huong-dan/dieu-phoi-vien/")}>Đọc hướng dẫn điều phối viên<Icon name="right-arrow" /></a>
+          </div>
+          <div class="feature__visual">
+            <a class="app" href={td("huong-dan/dieu-phoi-vien/")} aria-label="Màn hàng đợi điều phối">
+              <div class="app__bar" aria-hidden="true"><i></i><i></i><i></i><span>localhost:3000/dieu-phoi</span></div>
+              <div class="app__shot">
+                <img class="chi-sang" src={dieuPhoiSang.src} width="1440" height="960" loading="lazy" alt="Hàng đợi điều phối: hồ sơ cần làm, đã gửi, chờ phòng ban xác duyệt, mỗi dòng kèm việc tiếp theo" />
+                <img class="chi-toi" src={dieuPhoiToi.src} width="1440" height="960" loading="lazy" alt="Hàng đợi điều phối ở nền tối" />
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="statement be-mat" id="quy-trinh" style="--h:1" aria-labelledby="quy-trinh-h">
+      <div class="wrap">
+        <h2 class="statement__h" id="quy-trinh-h" data-assemble aria-label="Quy trình là dữ liệu.">
+          <span aria-hidden="true"><span class="w">Quy</span>{" "}<span class="w">trình</span><br /><span class="w">là</span>{" "}<span class="w nhan">dữ</span>{" "}<span class="w nhan">liệu.</span></span>
+        </h2>
+        <div class="statement__body">
+          <p class="lead">
+            Trạng thái, bước đi, vai được làm từng bước, ràng buộc chống sai, hạn xử lý: tất cả nằm trong bảng. Doanh nghiệp
+            đổi quy trình bằng cách sửa dữ liệu, không sửa mã.
+          </p>
+          <ul class="grid statement__facts">
+            <li><b>11 trạng thái, 32 bước</b><span>trong quy trình mẫu, khai ở dữ liệu khởi tạo</span></li>
+            <li><b>2 tệp SQL</b><span>đủ thêm quy trình mua sắm duyệt hai cấp, không dòng mã nào biết nó</span></li>
+            <li><b>1 phép soát</b><span>kiểm cấu hình mỗi lần khởi động; cấu hình hỏng thì dịch vụ không lên</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature" id="han-xu-ly" style="--h:1" aria-labelledby="han-h">
+      <div class="wrap">
+        <div class="grid">
+          <div class="feature__text">
+            <h2 class="h2" id="han-h">Hạn đếm theo giờ làm việc</h2>
+            <p class="lead">
+              Hạn tính theo lịch làm việc và ngày nghỉ lễ, nhân hệ số theo mức ưu tiên. Quá hạn thì bộ quét tự leo thang lên
+              trưởng phòng.
+            </p>
+            <ul class="facts">
+              <li><Icon name="clock" /><span><b>Sự cố thiết bị 8 giờ làm việc,</b> mức Cao còn 6 giờ: hạn chuẩn nhân 75%.</span></li>
+              <li><Icon name="approve-check" /><span><b>Chờ người gửi bổ sung</b> thì đồng hồ dừng; thời gian dừng vẫn được đếm riêng.</span></li>
+            </ul>
+            <a class="link" href={td("huong-dan/han-xu-ly/")}>Xem cách tính hạn<Icon name="right-arrow" /></a>
+          </div>
+          <div class="feature__visual">
+            <a class="app" href={td("huong-dan/phong-ban/")} aria-label="Màn việc của phòng ban">
+              <div class="app__bar" aria-hidden="true"><i></i><i></i><i></i><span>localhost:3000/phong-ban</span></div>
+              <div class="app__shot">
+                <img class="chi-sang" src={phongBanSang.src} width="1440" height="960" loading="lazy" alt="Việc của phòng Công nghệ thông tin: nhóm Quá hạn đứng đầu, mỗi hồ sơ ghi quá hạn bao nhiêu giờ làm việc" />
+                <img class="chi-toi" src={phongBanToi.src} width="1440" height="960" loading="lazy" alt="Việc của phòng ban ở nền tối" />
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature be-mat" id="khai-pha" style="--h:1" aria-labelledby="khai-pha-h">
+      <div class="wrap">
+        <div class="grid">
+          <div class="feature__text">
+            <h2 class="h2" id="khai-pha-h">Quy trình thật, vẽ lại từ nhật ký</h2>
+            <p class="lead">
+              Mỗi lần chuyển trạng thái ghi một dòng nhật ký không sửa được. Từ đó Corelens vẽ lại quy trình đang chạy và chỉ
+              ra hồ sơ chờ lâu ở đâu, rẽ khỏi luồng chính ở đâu.
+            </p>
+            <ul class="facts">
+              <li><Icon name="analytics" /><span><b>Điểm nghẽn</b> là bước có thời gian chờ gấp đôi mức chung trở lên.</span></li>
+              <li><Icon name="notes" /><span><b>PM4Py</b> chạy trong dịch vụ khai phá tách riêng, có bộ máy dự phòng.</span></li>
+            </ul>
+            <a class="link" href={td("huong-dan/quy-trinh-thuc-te/")}>Đọc về quy trình thực tế<Icon name="right-arrow" /></a>
+          </div>
+          <div class="feature__visual">
+            <a class="app" href={td("huong-dan/quy-trinh-thuc-te/")} aria-label="Màn quy trình thực tế">
+              <div class="app__bar" aria-hidden="true"><i></i><i></i><i></i><span>localhost:3000/bao-cao/quy-trinh</span></div>
+              <div class="app__shot">
+                <img class="chi-sang" src={quyTrinhSang.src} width="1144" height="920" loading="lazy" alt="Quy trình thực tế: kết luận viết sẵn và sơ đồ các bước, hai điểm nghẽn tô màu cam" />
+                <img class="chi-toi" src={quyTrinhToi.src} width="1144" height="920" loading="lazy" alt="Quy trình thực tế ở nền tối" />
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature" id="goi-y" style="--h:1" aria-labelledby="goi-y-h">
+      <div class="wrap">
+        <div class="grid">
+          <div class="feature__text">
+            <h2 class="h2" id="goi-y-h">AI gợi ý, người quyết định</h2>
+            <p class="lead">
+              Mô hình ngôn ngữ chạy ngay trên máy chủ gợi ý loại, mức ưu tiên và phòng. Gợi ý chỉ thành quyết định khi người có
+              quyền bấm xác nhận.
+            </p>
+            <ul class="facts">
+              <li><Icon name="star" /><span><b>Gợi ý và quyết định ở hai cột riêng,</b> nên đo được người giữ hay sửa gợi ý bao nhiêu lần.</span></li>
+              <li><Icon name="laptop" /><span><b>Tắt mô hình</b> thì ô gợi ý để trống, hồ sơ vẫn chạy thủ công.</span></li>
+            </ul>
+            <a class="link" href={td("cai-dat/mo-hinh-ngon-ngu/")}>Bật mô hình ngôn ngữ<Icon name="right-arrow" /></a>
+          </div>
+          <div class="feature__visual">
+            <div class="stage">
+              <img class="piece" src={manh("goiy_panel")} alt="Bảng phân loại yêu cầu: gợi ý Sự cố thiết bị và mức Cao, người điều phối xác nhận" style="left:6%;top:7%;width:52%" loading="lazy" />
+              <img class="piece" src={manh("the_classified")} alt="" aria-hidden="true" style="left:40%;top:70%;width:56%" loading="lazy" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dai-man be-mat" id="giao-dien" style="--h:1" aria-labelledby="giao-dien-h">
+      <div class="wrap dai-man__dau">
+        <div>
+          <h2 class="h2" id="giao-dien-h">Mỗi vai một màn làm việc</h2>
+          <p class="lead">Mười hai màn thật của cổng, từ lúc gửi yêu cầu tới màn quản trị. Bấm vào một màn để đọc hướng dẫn của nó.</p>
+        </div>
+        <button class="dai-man__dung" type="button" aria-pressed="false" aria-label="Dừng ảnh trôi" data-dang="chay">
+          <svg class="i-dung" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
+          <svg class="i-chay" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"></path></svg>
+        </button>
+      </div>
+      <div class="dai-man__bang" data-dai>
+        {
+          hangMan.map((hang, k) => (
+            <div class:list={["dai-man__hang", k === 1 && "dai-man__hang--nguoc"]}>
+              <ul class="dai-man__ray">
+                {[0, 1].map((lan) =>
+                  hang.map(([ten, nhan, href]) => (
+                    <li aria-hidden={lan === 1 ? "true" : undefined}>
+                      <a class="the-man" href={td(href)} tabindex={lan === 1 ? -1 : undefined}>
+                        <span class="the-man__anh">
+                          <img class="chi-sang" src={dai(ten, "sang")} alt={lan === 1 ? "" : nhan} width="640" height="400" loading="lazy" decoding="async" />
+                          <img class="chi-toi" src={dai(ten, "toi")} alt="" width="640" height="400" loading="lazy" decoding="async" />
+                        </span>
+                        <span class="the-man__ten">{nhan}</span>
+                      </a>
+                    </li>
+                  )),
+                )}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="feature dem" id="loi" style="--h:1" aria-labelledby="loi-h">
+      <div class="wrap">
+        <div class="grid">
+          <div class="feature__text">
+            <h2 class="h2" id="loi-h">Nền tảng lõi chỉ có API</h2>
+            <p class="lead">
+              Dưới cổng là <code>/core/v1</code>: định danh, dữ liệu, tệp và luồng công việc. Ứng dụng khác gọi qua cổng API
+              bằng tài khoản dịch vụ, không cần giao diện.
+            </p>
+            <ul class="facts">
+              <li><Icon name="padlock" /><span><b>Token client credentials</b> từ Keycloak, kiểm tại cổng API rồi kiểm lại ở dịch vụ.</span></li>
+              <li><Icon name="setting" /><span><b>Quy trình xuất ra BPMN 2.0,</b> lệnh gửi lại an toàn bằng <code>Idempotency-Key</code>.</span></li>
+              <li><Icon name="rocket" /><span><b>Ví dụ chạy được</b> đi trọn quy trình mua sắm duyệt hai cấp chỉ bằng lời gọi lõi.</span></li>
+            </ul>
+            <a class="link" href={td("tham-khao/api/")}>Đọc tài liệu API<Icon name="right-arrow" /></a>
+          </div>
+          <div class="code" role="region" aria-label="Ví dụ gọi nền tảng lõi">
+            <div class="code__bar"><Icon name="document" />examples/goi-loi/goi_loi.py</div>
+            <pre><span class="c"># 1. Xin token cho tài khoản dịch vụ</span>
+<span class="m">POST</span> <span class="p">:8080/realms/dx-os-lab/protocol/openid-connect/token</span>
+
+<span class="c"># 2. Gửi một hồ sơ qua cổng API</span>
+<span class="m">POST</span> <span class="p">:9080/core/v1/workflow/requests</span>
+
+<span class="c"># 3. Hỏi lõi bước nào được đi</span>
+<span class="m">GET </span> <span class="p">:9080/core/v1/workflow/requests/&#123;id&#125;</span>
+
+<span class="c"># 4. Đi một bước: lõi soát vai, ràng buộc, ghi nhật ký</span>
+<span class="m">POST</span> <span class="p">:9080/core/v1/workflow/requests/&#123;id&#125;/transitions</span>
+     &#123; <span class="s">"to_state"</span>: <span class="s">"classified"</span>, <span class="s">"changes"</span>: &#123; … &#125; &#125;</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="be-mat" id="nen-tang" style="--h:1" aria-labelledby="nen-tang-h">
+      <div class="wrap">
+        <h2 class="h2" id="nen-tang-h">Lắp từ nền tảng nguồn mở, có sẵn trong cụm</h2>
+        <ul class="grid tiles">
+          {
+            nenTang.map((t) => (
+              <li>
+                <a class="tile" href={td(t.href)}>
+                  <span class="tile__ic">{t.anh ? <img src={t.anh} alt="" width="24" height="24" /> : <Icon name={t.icon!} />}</span>
+                  <span>
+                    <b>{t.ten}</b>
+                    <span class="tile__d">{t.mo}</span>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <ChanTrang>
+    <h2 class="close__h" id="chay-thu-h" slot="tieu-de">Dựng cả cụm bằng <em>một lệnh</em></h2>
+    <div class="close__body">
+      <div class="code" role="region" aria-label="Lệnh dựng cụm">
+        <div class="code__bar"><Icon name="laptop" />Git, Docker Compose v2, máy 8 GB RAM</div>
+        <pre>git clone https://github.com/AlaVox-lab/corelens.git
+cd corelens/infra
+cp .env.example .env
+docker compose --env-file .env up -d --build</pre>
+      </div>
+      <div class="close__acts">
+        <a class="btn" href={td("tai-ve/")}>Tải bản phát hành<Icon name="download" /></a>
+        <a class="btn btn--ghost" href={td("bat-dau/bat-dau-nhanh/")}>Đọc bắt đầu nhanh</a>
+      </div>
+    </div>
+  </ChanTrang>
+</TrangGioiThieu>

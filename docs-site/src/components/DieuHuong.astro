@@ -1,0 +1,75 @@
+---
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 AlaVox-lab
+//
+// Ba lối chính của trang (Hướng dẫn · Tài liệu · Tải về), dùng chung cho thanh trên của trang giới thiệu, trang
+// Tải về và mọi trang tài liệu Starlight — bấm sang trang nào cũng còn đường quay về. Đường dẫn ghép với đường
+// gốc lúc dựng (`base` trong astro.config.mjs), nên đúng cả ở máy lẫn trên GitHub Pages.
+
+interface Props {
+  /** Lối đang mở, để gạch chân và đánh dấu `aria-current`. */
+  hienTai?: "huong-dan" | "tai-lieu" | "tai-ve" | null;
+  class?: string;
+}
+
+const { hienTai = null, class: lop } = Astro.props;
+const goc = import.meta.env.BASE_URL.replace(/\/$/, "");
+const loi = [
+  { ma: "huong-dan", nhan: "Hướng dẫn", href: `${goc}/bat-dau/bat-dau-nhanh/` },
+  { ma: "tai-lieu", nhan: "Tài liệu", href: `${goc}/tai-lieu/` },
+  { ma: "tai-ve", nhan: "Tải về", href: `${goc}/tai-ve/` },
+] as const;
+---
+
+<nav class:list={["dieu-huong", lop]} aria-label="Chính">
+  {
+    loi.map((l) => (
+      <a href={l.href} aria-current={l.ma === hienTai ? "page" : undefined}>
+        {l.nhan}
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .dieu-huong {
+    display: flex;
+    gap: 1.75rem;
+    align-items: center;
+  }
+  .dieu-huong a {
+    position: relative;
+    padding-block: 0.375rem;
+    color: var(--dh-chu, var(--sl-color-gray-2));
+    text-decoration: none;
+    font-size: 0.975rem;
+    white-space: nowrap;
+  }
+  .dieu-huong a::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .dieu-huong a[aria-current="page"] {
+    color: var(--dh-chu-dam, var(--sl-color-white));
+  }
+  .dieu-huong a[aria-current="page"]::after {
+    transform: none;
+    height: 2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .dieu-huong a:hover {
+      color: var(--dh-chu-dam, var(--sl-color-white));
+    }
+    .dieu-huong a:hover::after {
+      transform: scaleX(1);
+      transform-origin: left;
+      transition-duration: 150ms;
+    }
+  }
+</style>

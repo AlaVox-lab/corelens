@@ -42,9 +42,23 @@ export default defineConfig({
       locales: { root: { label: "Tiếng Việt", lang: "vi" } },
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/AlaVox-lab/corelens" }],
       editLink: { baseUrl: "https://github.com/AlaVox-lab/corelens/edit/main/docs-site/" },
-      customCss: ["./src/styles/nhan-dien.css"],
+      // Phông của nhận diện (Be Vietnam Pro, IBM Plex Mono — SIL OFL 1.1) tự lưu trữ qua Fontsource, dùng chung với
+      // trang giới thiệu để chữ hai nơi giống nhau
+      customCss: [
+        "@fontsource/be-vietnam-pro/400.css",
+        "@fontsource/be-vietnam-pro/600.css",
+        "@fontsource/ibm-plex-mono/400.css",
+        "./src/styles/nhan-dien.css",
+      ],
+      // Thanh trên và chân menu điện thoại có thêm ba lối Hướng dẫn · Tài liệu · Tải về giống trang giới thiệu,
+      // để từ trang tài liệu nào cũng quay về được trang giới thiệu (src/pages/index.astro) và trang Tải về
+      components: {
+        Header: "./src/components/Header.astro",
+        MobileMenuFooter: "./src/components/MobileMenuFooter.astro",
+      },
       lastUpdated: true,
       sidebar: [
+        { label: "Tổng quan tài liệu", link: "/tai-lieu/" },
         { label: "Bắt đầu", items: [{ autogenerate: { directory: "bat-dau" } }] },
         { label: "Cài đặt và vận hành", items: [{ autogenerate: { directory: "cai-dat" } }] },
         { label: "Hướng dẫn sử dụng", items: [{ autogenerate: { directory: "huong-dan" } }] },
