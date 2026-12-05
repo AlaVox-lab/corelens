@@ -128,6 +128,14 @@ def _nhan(kq: dict, nhom: str, ma: str | None) -> str:
     return kq.get("labels", {}).get(nhom, {}).get(ma, ma)
 
 
+def _o_phong(kq: dict, ma: str | None) -> str:
+    """Chỗ đứng sau chữ "ở": "phòng X", hay các hồ sơ chưa có phòng khi mã rỗng — không thành "phòng chưa chuyển
+    phòng" (#577). Cùng cách gọi với câu kết luận của màn (`diaDiem` trong `ket-luan-quy-trinh.ts`)."""
+    if ma is None:
+        return "các hồ sơ chưa chuyển về phòng nào"
+    return f"phòng {_nhan(kq, 'departments', ma)}"
+
+
 def _nhieu_phong(kq: dict) -> bool:
     return bool(kq.get("scope", {}).get("all")) and len(kq.get("groups", {}).get("departments", [])) >= 2
 
@@ -161,7 +169,7 @@ def bang_du_kien(kq: dict) -> list[str]:
             tt = trang_thai.get(r["code"], {})
             if _nhieu_phong(kq) and tt.get("by_department"):
                 n = tt["by_department"][0]
-                cau += (f"; chậm nhất ở phòng {_nhan(kq, 'departments', n['code'])} "
+                cau += (f"; chậm nhất ở {_o_phong(kq, n['code'])} "
                         f"(trung vị {thoi_luong(n['median_wait_seconds'])})")
             elif tt.get("by_request_type"):
                 n = tt["by_request_type"][0]
@@ -180,8 +188,9 @@ def bang_du_kien(kq: dict) -> list[str]:
                     f"({so_vn(g['cases_count'])} hồ sơ, {phan_tram(g['ratio'])} hồ sơ của loại đó)")
         if _nhieu_phong(kq) and n.get("by_department"):
             g = n["by_department"][0]
-            cau += (f"; ở phòng {_nhan(kq, 'departments', g['code'])} "
-                    f"({so_vn(g['cases_count'])} hồ sơ, {phan_tram(g['ratio'])} hồ sơ của phòng đó)")
+            cau += (f"; ở {_o_phong(kq, g['code'])} "
+                    f"({so_vn(g['cases_count'])} hồ sơ, {phan_tram(g['ratio'])} hồ sơ của "
+                    f"{'phòng' if g['code'] is not None else 'nhóm'} đó)")
         dong.append(cau + ".")
 
     bien_the = kq.get("variants", [])

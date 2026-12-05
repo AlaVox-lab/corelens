@@ -6,7 +6,8 @@
 # Hồ sơ ghim `rule_set_id` lúc tạo và engine chỉ tra cạnh, trạng thái trong đúng bộ đó (#278). Vì
 # vậy đổi quy trình KHÔNG sửa bộ đang chạy, mà:
 #
-#   1. sao_chep  — chép bộ đang bật thành một bộ mới chưa bật (trạng thái, cạnh, vai trò, ràng buộc)
+#   1. sao_chep  — chép bộ đang bật thành một bộ mới chưa bật (trạng thái, cạnh, vai trò, ràng buộc,
+#                  điều kiện trên cạnh)
 #   2. sửa bộ mới bằng SQL thường — thêm cạnh, đổi nhãn, bật đồng hồ…
 #   3. kich_hoat — gọi `kiem_tra_cau_hinh()`, đạt thì đổi bộ đang bật
 #
@@ -113,6 +114,17 @@ def sao_chep(
             ),
             tham_so,
         )
+    # Điều kiện trên cạnh (#397) đi theo cạnh bằng cùng phép ghép. Thiếu bước này thì bộ chép từ
+    # quy trình mua sắm mất ngưỡng số tiền: khoản lớn bỏ qua được cấp duyệt hai (#585).
+    cot_dieu_kien = [c for c in _cot_chep(ket_noi, "transition_conditions") if c != "transition_id"]
+    ket_noi.execute(
+        text(
+            f"INSERT INTO transition_conditions (transition_id, {', '.join(cot_dieu_kien)}) "
+            f"SELECT m.id, {', '.join(f'x.{c}' for c in cot_dieu_kien)} {ghep} "
+            "JOIN transition_conditions x ON x.transition_id = c.id"
+        ),
+        tham_so,
+    )
     return moi
 
 

@@ -1,0 +1,25 @@
+---
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 AlaVox-lab
+//
+// Chân menu trên điện thoại của trang tài liệu: ba lối chính đứng trên phần mặc định của Starlight (GitHub, chọn
+// sáng/tối), vì thanh trên hẹp không đủ chỗ cho chúng.
+import Default from "@astrojs/starlight/components/MobileMenuFooter.astro";
+import DieuHuong from "./DieuHuong.astro";
+
+const goc = import.meta.env.BASE_URL.replace(/\/$/, "");
+const duong = Astro.url.pathname.slice(goc.length).replace(/^\//, "");
+const hienTai = /^(bat-dau|huong-dan)\//.test(duong) ? "huong-dan" : "tai-lieu";
+---
+
+<DieuHuong hienTai={hienTai} class="menu-dt__loi" />
+<Default />
+
+<style>
+  :global(.menu-dt__loi) {
+    padding-block: 0.5rem 1rem;
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid var(--sl-color-hairline);
+    flex-wrap: wrap;
+  }
+</style>

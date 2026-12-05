@@ -77,7 +77,7 @@ Một issue chỉ được coi là hoàn thành khi thỏa mãn tất cả các 
 
 ### 2.5. Quyền cập nhật tài liệu trạng thái
 
-`docs/PROJECT_STATE.md` do người điều phối kho mã cập nhật theo nhịp tuần.
+`docs/PROJECT_STATE.md` do trưởng nhóm cập nhật theo nhịp tuần.
 Thành viên không sửa tệp này trong các pull request công việc.
 
 Lý do: nếu nhiều người cùng sửa một tệp tổng hợp, mọi pull request đều xung đột
@@ -453,7 +453,7 @@ gốc. Dựng ở máy không cần biến nào: `npm run build` trong `docs-sit
 Workflow `.github/workflows/trang-tai-lieu.yml` dựng trang với `DOCS_SITE_URL=https://alavox-lab.github.io`
 và `DOCS_BASE_PATH=/corelens` rồi đăng mỗi lần `main` đổi, hoặc khi bấm chạy tay (*Actions → Trang tài
 liệu → Run workflow*). GitHub Pages miễn phí chỉ dành cho kho công khai, nên khi kho còn riêng tư việc tự
-bỏ qua. Người điều phối kho mã bật một lần sau khi kho công khai:
+bỏ qua. Trưởng nhóm bật một lần sau khi kho công khai:
 
 1. *Settings → Pages → Build and deployment → Source*: chọn **GitHub Actions**.
 2. Chạy tay workflow *Trang tài liệu* một lần, hoặc chờ lần phát hành kế tiếp lên `main`.

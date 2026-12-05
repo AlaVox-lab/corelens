@@ -31,8 +31,10 @@ Quyết định và lý do: ADR-0008 trong `docs/adr/`.
 
 ## Cần gì
 
-- Thêm khoảng **1,5 GB bộ nhớ** cho dịch vụ mô hình (đo: 1,08 GiB lúc đã nạp mô hình, ngữ cảnh 4096)
-- Thêm khoảng **2,4 GB ổ đĩa**: ảnh llama.cpp 1,2 GB và tệp mô hình 1,1 GB
+- Thêm khoảng **2 GB bộ nhớ** khi bật cả hai mô hình (đo 19/11: 1,88 GiB; riêng mô hình sinh văn bản 1,08 GiB lúc
+  đã nạp, ngữ cảnh 4096)
+- Thêm khoảng **3 GB ổ đĩa**: ảnh llama.cpp 1,2 GB dùng chung cho hai dịch vụ, tệp mô hình sinh văn bản 1,12 GB và
+  mô hình nhúng 639 MB
 - Không cần GPU. Trên CPU Intel Core i7-13700HX, mỗi hồ sơ mất 3–7 giây (xem kết quả đo dưới)
 
 ## Bật

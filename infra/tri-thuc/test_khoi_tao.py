@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -323,6 +324,95 @@ class BuocKhoaApi(unittest.TestCase):
         with self.assertRaises(SystemExit) as loi:
             khoi_tao.dam_bao_khoa_api(w, self.nhom)
         self.assertIn("read:source", str(loi.exception))
+
+
+class WikiGiaDung(WikiGia):
+    """Wiki.js giả cho bước dựng lại trang còn liên kết đỏ, giữ đúng hai điều của bản thật làm nên lỗi: liên kết nội
+    bộ đúng hay hỏng (`is-invalid-page`) quyết định LÚC DỰNG trang, theo bài đích đã có chưa; và tạo bài đích sau
+    KHÔNG sửa lại trang đã dựng — bước nối lại của Wiki.js tìm `/<ngôn ngữ>/<đường dẫn>`, cụm tắt tiền tố ngôn ngữ
+    nên liên kết thật là `/<đường dẫn>`, không khớp."""
+
+    def __init__(self, **kw):
+        super().__init__(cau_hinh="vi", da_cai=("en", "vi"), **kw)
+        self.trang: dict[int, tuple[str, str, str]] = {}  # mã trang → (đường dẫn, ngôn ngữ, Markdown)
+        self.html: dict[int, str] = {}
+        self.lan_dung: list[int] = []
+
+    def _dung(self, ma: int) -> None:
+        _, ngon_ngu, md = self.trang[ma]
+        co = {(p, l) for p, l, _ in self.trang.values()}
+        the_a = []
+        for dich in re.findall(r"\]\((/[^)]+)\)", md):
+            lop = "is-valid-page" if (dich.lstrip("/"), ngon_ngu) in co else "is-invalid-page"
+            the_a.append(f'<a href="{dich}" class="is-internal-link {lop}">')
+        self.html[ma] = "".join(the_a)
+
+    def graphql(self, truy_van: str, bien_so: dict | None = None, token: str | None = None) -> dict:
+        b = bien_so or {}
+        if "create(" in truy_van:
+            kq = super().graphql(truy_van, bien_so, token)
+            if kq["pages"]["create"]["responseResult"]["succeeded"]:
+                ma = len(self.trang) + 1
+                self.trang[ma] = (b["p"], b["l"], b["c"])
+                self._dung(ma)
+            return kq
+        if "pages { list" in truy_van:
+            return {"pages": {"list": [{"id": ma} for ma in self.trang]}}
+        if "single(id" in truy_van:
+            return {"pages": {"single": {"render": self.html[b["i"]]}}}
+        if "render(id" in truy_van:
+            self.lan_dung.append(b["i"])
+            self._dung(b["i"])
+            return {"pages": {"render": self._kq(True)}}
+        return super().graphql(truy_van, bien_so, token)
+
+    def ma_cua(self, duong: str) -> int:
+        return next(ma for ma, (p, _, _) in self.trang.items() if p == duong)
+
+
+class BuocDungLaiTrang(unittest.TestCase):
+    """Trang chủ mẫu trỏ tới ba bài hướng dẫn nhưng được tạo trước chúng: trên cụm thật ba liên kết hiện đỏ như liên
+    kết hỏng dù bài có thật. Bước dựng lại phải làm chúng đúng, và chỉ đụng trang còn liên kết đỏ."""
+
+    def setUp(self) -> None:
+        self.env_cu = {k: os.environ.get(k) for k in ("WIKI_LOCALE", "WIKI_SEED_DIR")}
+        os.environ["WIKI_LOCALE"] = "vi"
+        os.environ["WIKI_SEED_DIR"] = str(THU_MUC / "bai-mau")
+
+    def tearDown(self) -> None:
+        for k, v in self.env_cu.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+    def test_trang_chu_tao_truoc_bai_dich_thi_het_do_sau_khi_dung_lai(self):
+        w = WikiGiaDung()
+        khoi_tao.nap_bai_mau(w, "vi")
+        trang_chu = w.ma_cua("home")
+        self.assertIn("is-invalid-page", w.html[trang_chu], "dữ liệu mẫu phải tái hiện được lỗi: trang chủ tạo trước")
+        khoi_tao.dung_lai_trang_lien_ket_do(w)
+        self.assertEqual(w.lan_dung, [trang_chu], "chỉ dựng lại trang còn liên kết đỏ")
+        for ma, html in w.html.items():
+            self.assertNotIn("is-invalid-page", html, f"trang {w.trang[ma][0]} còn liên kết đỏ")
+        self.assertEqual(w.html[trang_chu].count("is-valid-page"), 3)
+
+    def test_chay_lai_thi_khong_dung_lai_gi(self):
+        w = WikiGiaDung()
+        khoi_tao.nap_bai_mau(w, "vi")
+        khoi_tao.dung_lai_trang_lien_ket_do(w)
+        w.lan_dung.clear()
+        khoi_tao.nap_bai_mau(w, "vi")
+        khoi_tao.dung_lai_trang_lien_ket_do(w)
+        self.assertEqual(w.lan_dung, [])
+
+    def test_lien_ket_toi_bai_chua_viet_thi_van_do_va_khong_loi(self):
+        w = WikiGiaDung()
+        khoi_tao.nap_bai_mau(w, "vi")
+        w.trang[99] = ("huong-dan/nhap", "vi", "[Bài chưa viết](/huong-dan/chua-co)")
+        w._dung(99)
+        khoi_tao.dung_lai_trang_lien_ket_do(w)
+        self.assertIn("is-invalid-page", w.html[99], "liên kết tới bài chưa có vẫn phải đỏ")
 
 
 class DocMaNguonQuaHttp(unittest.TestCase):

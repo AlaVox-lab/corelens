@@ -14,8 +14,8 @@ và PostgreSQL không mở cổng ra máy.
 | Thành phần | Yêu cầu |
 |---|---|
 | Docker | Docker Desktop trên Windows và macOS, hoặc Docker Engine 24 trở lên trên Linux — kèm Docker Compose v2. Kiểm bằng `docker compose version` |
-| Bộ nhớ cấp cho Docker | khoảng **2 GB** khi cả cụm chạy — đo lúc rảnh được 1,4 GB, Keycloak chiếm gần một nửa |
-| Ổ đĩa trống | khoảng **6 GB** cho ảnh chứa và dữ liệu, tính trên ổ chứa dữ liệu của Docker |
+| Bộ nhớ cấp cho Docker | tối thiểu **4 GB**, máy từ 8 GB RAM. Đo 28/11: tám dịch vụ của cụm mặc định lúc rảnh dùng 1,7 GiB (Keycloak 650 MiB); trên Docker Desktop cho Windows, máy ảo của Docker chiếm khoảng 4,6 GB khi cả cụm chạy |
+| Ổ đĩa trống | khoảng **10 GB**, tính trên ổ chứa dữ liệu của Docker. Đo 28/11, lần dựng đầu dùng khoảng 7,2 GB: ảnh chứa 5,6 GB, bộ đệm dựng cổng người dùng 1,4 GB, dữ liệu và lớp ghi của container 0,3 GB |
 | Mạng | cần Internet ở lần dựng đầu để tải ảnh chứa và thư viện; các lần sau không cần |
 | Cổng cần trống | 3000 · 8080 · 8088 · 8333 · 9080 |
 | Python *(tùy chọn)* | **3.10 trở lên**, chỉ để chạy các kịch bản tiện ích trong `scripts/` — nạp dữ liệu trình diễn, nâng cấp, sao lưu, tài khoản dịch vụ. Cụm không cần Python trên máy; riêng `scripts/quet_giay_phep.py` (quét giấy phép) cần 3.11 vì đọc cấu hình bằng `tomllib`. Chỉ dùng thư viện chuẩn, không phải `pip install`. Trên Ubuntu và Debian lệnh tên là `python3`: gõ `python3` ở mọi chỗ tài liệu ghi `python` |
@@ -27,14 +27,14 @@ Dành cho người chỉ muốn dựng và dùng thử. Không cần Git.
 1. Mở trang [Releases](https://github.com/AlaVox-lab/corelens/releases), chọn bản mang nhãn
    **Latest**, tải tệp **Source code (tar.gz)**
 2. Bật Docker Desktop và chờ tới khi nó báo đang chạy
-3. Mở terminal ở thư mục chứa tệp vừa tải và chạy bốn lệnh dưới. Thay `0.7.0` bằng phiên bản đã
+3. Mở terminal ở thư mục chứa tệp vừa tải và chạy bốn lệnh dưới. Thay `2.0.1` bằng phiên bản đã
    tải — tệp nén giải ra thư mục `corelens-<phiên bản>`, không phải `corelens`
 
 Windows — PowerShell (Windows 10 và 11 có sẵn lệnh `tar`):
 
 ```powershell
-tar -xzf corelens-0.7.0.tar.gz
-cd corelens-0.7.0\infra
+tar -xzf corelens-2.0.1.tar.gz
+cd corelens-2.0.1\infra
 Copy-Item .env.example .env
 docker compose --env-file .env up -d --build
 ```
@@ -42,8 +42,8 @@ docker compose --env-file .env up -d --build
 Linux và macOS:
 
 ```bash
-tar -xzf corelens-0.7.0.tar.gz
-cd corelens-0.7.0/infra
+tar -xzf corelens-2.0.1.tar.gz
+cd corelens-2.0.1/infra
 cp .env.example .env
 docker compose --env-file .env up -d --build
 ```
@@ -113,7 +113,7 @@ Compose hay một lệnh, tắt đi thì phần còn lại vẫn chạy:
 
 | Phần | Bật để làm gì | Thêm tài nguyên |
 |---|---|---|
-| [Mô hình ngôn ngữ](../../cai-dat/mo-hinh-ngon-ngu/) — hồ sơ `tri-tue` | Gợi ý loại, mức ưu tiên, phòng cho điều phối viên; hồ sơ đã giải quyết tương tự trên biểu mẫu gửi | khoảng 1,5 GB bộ nhớ, 2,4 GB ổ đĩa |
+| [Mô hình ngôn ngữ](../../cai-dat/mo-hinh-ngon-ngu/) — hồ sơ `tri-tue` | Gợi ý loại, mức ưu tiên, phòng cho điều phối viên; hồ sơ đã giải quyết tương tự trên biểu mẫu gửi | khoảng 2 GB bộ nhớ, 3 GB ổ đĩa khi bật cả hai mô hình |
 | [Thông báo thư và quét mã độc](../../cai-dat/thu-va-quet-tep/) — hồ sơ `thu-thu`, `quet-tep` | Gửi thư khi hồ sơ tới bước cần người nhận thao tác hay sắp tự chuyển; quét tệp đính kèm bằng ClamAV | ClamAV khoảng 1 GB bộ nhớ |
 | [Kho tri thức](../../cai-dat/kho-tri-thuc/) — hồ sơ `tri-thuc` | Wiki.js đăng nhập một lần, bài hướng dẫn hiện trong gợi ý lúc soạn yêu cầu | khoảng 300 MiB bộ nhớ |
 | [Xác thực hai lớp](../../cai-dat/xac-thuc-hai-lop/) — một lệnh | Mã dùng một lần (TOTP) khi đăng nhập, chỉ bằng cấu hình Keycloak | — |
@@ -134,12 +134,15 @@ Hệ thống không tự chặn chúng — người cài thường tạo thêm t
 2. Trong Keycloak (`http://localhost:8080`, realm `dx-os-lab`), xóa các tài khoản mẫu, chỉ giữ một tài khoản
    quản trị, rồi tạo tài khoản thật theo nhu cầu. Tắt (hoặc đổi bí mật) ba client tích hợp mẫu
    `dx-integration`, `dx-integration-truong-phong`, `dx-integration-duyet` nếu không dùng — hai client sau
-   chỉ để chạy ví dụ quy trình thứ hai
+   chỉ để chạy ví dụ quy trình thứ hai. Ở client `dx-portal`, tắt *Direct access grants* (đăng nhập thẳng
+   bằng tên và mật khẩu): realm mẫu bật nó cho bộ kiểm thử, còn cổng luôn đăng nhập qua trang Keycloak
 3. Realm mẫu đã bật chống dò mật khẩu (khóa tạm sau 10 lần sai, tự mở) và chính sách mật khẩu tối thiểu
    8 ký tự; cụm dựng trước bản đó áp bằng `python scripts/xac_thuc_hai_lop.py chong-do` (xem
    [Nâng cấp](../../cai-dat/nang-cap/)). Muốn chặt hơn, sửa *Realm settings → Security defenses* và
    *Authentication → Policies*. `sslRequired` để `none` vì cụm mẫu chạy `http://localhost`; khi đưa lên tên
-   miền có HTTPS, đổi thành `external` (hoặc `all`)
+   miền có HTTPS, đổi thành `external` (hoặc `all`). Cổng gọi Keycloak qua địa chỉ nội bộ
+   `OIDC_ISSUER_INTERNAL` (trong `infra/docker-compose.yml`): để `http://keycloak:8080/…` thì chặng đó đi
+   HTTP trong mạng nội bộ; đổi sang địa chỉ `https://` thì cổng bắt buộc HTTPS ở chặng đó, không cần sửa mã
 4. Sao lưu một lần ngay sau khi cấu hình xong — [Sao lưu và khôi phục](../../cai-dat/sao-luu/)
 
 Báo lỗ hổng bảo mật theo

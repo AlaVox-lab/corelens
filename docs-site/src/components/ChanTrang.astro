@@ -1,0 +1,49 @@
+---
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 AlaVox-lab
+//
+// Mục cuối của trang giới thiệu và trang Tải về: lời kết (tiêu đề và nội dung do từng trang truyền vào) và chân
+// trang dùng chung trong cùng một màn, nền tối ở cả hai chế độ màu.
+const goc = import.meta.env.BASE_URL.replace(/\/$/, "");
+const td = (p: string) => `${goc}/${p}`;
+const kho = "https://github.com/AlaVox-lab/corelens";
+---
+
+<footer class="closing dem" id="chay-thu" style="--h:1" aria-labelledby="chay-thu-h">
+  <div class="wrap">
+    <div class="grid" style="align-content:start">
+      <slot name="tieu-de" />
+      <slot />
+    </div>
+    <div class="footer">
+      <div class="grid footer__cols">
+        <div class="footer__col">
+          <h3>Tài liệu</h3>
+          <ul>
+            <li><a href={td("bat-dau/bat-dau-nhanh/")}>Bắt đầu nhanh</a></li>
+            <li><a href={td("cai-dat/cai-dat/")}>Cài đặt</a></li>
+            <li><a href={td("huong-dan/nguoi-gui/")}>Hướng dẫn theo vai</a></li>
+            <li><a href={td("tham-khao/api/")}>API lõi</a></li>
+          </ul>
+        </div>
+        <div class="footer__col">
+          <h3>Dự án</h3>
+          <ul>
+            <li><a href={kho}>Mã nguồn</a></li>
+            <li><a href={`${kho}/issues`}>Báo lỗi</a></li>
+            <li><a href={`${kho}/blob/main/CHANGELOG.md`}>Nhật ký thay đổi</a></li>
+            <li><a href={`${kho}/blob/main/LICENSES.md`}>Giấy phép</a></li>
+          </ul>
+        </div>
+        <p class="footer__team">
+          <strong>Đội TDMU_FaultLine</strong>, Trường Đại học Thủ Dầu Một. Dự thi Phần mềm nguồn mở, Olympic Tin học Sinh viên
+          Việt Nam 2026.
+        </p>
+      </div>
+      <div class="legal">
+        <span>© 2026 AlaVox-lab. Mã theo MIT, riêng <code>services/khai-pha</code> theo AGPL-3.0-or-later.</span>
+        <span>Tên và logo sản phẩm là nhãn hiệu của chủ sở hữu.</span>
+      </div>
+    </div>
+  </div>
+</footer>

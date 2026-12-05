@@ -17,7 +17,7 @@ Báo riêng bằng một trong hai cách:
 
 1. Tính năng **Report a vulnerability** của GitHub ở tab *Security* của kho — báo cáo chỉ người duy
    trì xem được
-2. Nhắn riêng cho người điều phối kho mã [@AlaVox-lab](https://github.com/AlaVox-lab)
+2. Nhắn riêng cho trưởng nhóm [@AlaVox-lab](https://github.com/AlaVox-lab)
 
 Nêu càng rõ càng tốt: thành phần bị ảnh hưởng (cổng người dùng, dịch vụ ứng dụng, cấu hình cụm),
 phiên bản, các bước tái hiện, mức ảnh hưởng bạn đánh giá.

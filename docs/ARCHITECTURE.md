@@ -151,7 +151,7 @@ cùng phụ thuộc** — kiểm token, phân quyền, giới hạn tốc độ 
 tiền tố. Router mang tiền tố riêng (`/analytics`, `/me/notifications`) chuyển tiền tố ra lúc gắn.
 
 Nhãn OpenAPI gắn lúc gắn router, không khai ở router: nhãn của router cộng dồn vào **mọi** lần gắn, nên
-thao tác dưới `/core/v1` sẽ mang thêm nhãn cũ. Kết quả: thao tác của lõi chỉ mang một nhãn "Lõi — …"; sáu
+thao tác dưới `/core/v1` sẽ mang thêm nhãn cũ. Kết quả: thao tác của lõi chỉ mang một nhãn "Lõi — …"; bảy
 nhóm này khai trong `openapi_tags` (`NHOM_LOI` ở `main.py`) nên đứng đầu `/docs`, kèm mô tả. Mã thao tác
 FastAPI tự sinh từ tên hàm cộng đường dẫn, nên bản của lõi không trùng bản ở đường cũ. Bề mặt đường cũ đối
 chiếu từng dòng trước và sau thay đổi — đường, phương thức, nhãn, mã thao tác, tham số, mã phản hồi — giống
@@ -390,7 +390,7 @@ Không đưa vào công nghệ thay thế mà không cập nhật mục này và
 | Lưu trữ đối tượng | SeaweedFS `4.45` | Apache-2.0 | `core`. Lưu tệp đính kèm, giao tiếp qua S3 API chuẩn. Xem [ADR-0002](adr/0002-chon-nen-tang-luu-tru-doi-tuong.md) |
 | Cổng API | Apache APISIX `3.20.0` — ảnh `apache/apisix:3.20.0-debian` nguyên bản | Apache-2.0 | `core`. Cửa vào duy nhất của API ở cụm mặc định (#364): kiểm token Keycloak tại biên, giới hạn tốc độ chung, định tuyến tới dịch vụ ứng dụng. Chế độ standalone, một tiến trình, cấu hình là tệp trong `infra/cong-api/`. Xem [ADR-0010](adr/0010-chon-nen-tang-cong-api.md) và mục 7.4 |
 | Kinh doanh thông minh | Apache Superset `6.1.0` | Apache-2.0 | Không gian `D`. Bảng điều khiển phân tích, chỉ đọc, nhúng vào cổng qua guest token. Xem [ADR-0003](adr/0003-chon-nen-tang-bi.md) |
-| Kho tri thức | Wiki.js `2.5.315` — ảnh `requarks/wiki` nguyên bản | AGPL-3.0 | Không gian `H`. Dịch vụ **tùy chọn** (hồ sơ Compose `tri-thuc`, #321), chạy như dịch vụ độc lập, đăng nhập một lần qua OIDC, nội dung đọc qua GraphQL; không mã nào của nhóm mang AGPL. Navigator chấp nhận 14/11/2026, chờ giảng viên xác nhận. Xem [ADR-0006](adr/0006-chon-nen-tang-kho-tri-thuc.md) |
+| Kho tri thức | Wiki.js `2.5.315` — ảnh `requarks/wiki` nguyên bản | AGPL-3.0 | Không gian `H`. Dịch vụ **tùy chọn** (hồ sơ Compose `tri-thuc`, #321), chạy như dịch vụ độc lập, đăng nhập một lần qua OIDC, nội dung đọc qua GraphQL; không mã nào của nhóm mang AGPL. Navigator chấp nhận 14/11/2026, giảng viên xác nhận. Xem [ADR-0006](adr/0006-chon-nen-tang-kho-tri-thuc.md) |
 | Máy chủ mô hình ngôn ngữ | llama.cpp server `b11889` | MIT | Không gian `I`. Dịch vụ `mo-hinh` **tùy chọn** (hồ sơ Compose `tri-tue`), điểm cuối kiểu OpenAI, chỉ trong mạng Compose. Xem [ADR-0008](adr/0008-chon-co-so-du-lieu-vec-to-va-mo-hinh-cuc-bo.md) và mục 6.5 |
 | Mô hình sinh văn bản | Qwen2.5-1.5B-Instruct GGUF `q4_k_m` | Apache-2.0 | Tệp dữ liệu, không trong kho hay ảnh: nằm ở volume `mo-hinh`, tải bằng `scripts/tai_mo_hinh.py` (ghim commit kho Hugging Face và SHA-256) |
 | Mô hình nhúng | Qwen3-Embedding-0.6B GGUF `Q8_0` | Apache-2.0 | Dịch vụ `mo-hinh-nhung` — cùng ảnh llama.cpp, chế độ `--embeddings`, hồ sơ `tri-tue` (#319). Tệp cùng volume `mo-hinh`, cùng lệnh tải |
@@ -454,7 +454,16 @@ byte, và trình duyệt âm thầm vứt cookie quá khổ nên không ai đăn
 claim vào token, hoặc thêm nhóm và vai trò cho người dùng, đều làm cookie phình ra — cổng
 ghi lỗi vào nhật ký khi một cookie vượt 4000 byte. Cờ `Secure` bám theo giao thức của
 `PORTAL_PUBLIC_URL` chứ không theo `NODE_ENV`, vì bản dựng Docker chạy chế độ production
-qua HTTP, và Safari cùng các trình duyệt nhúng bỏ cookie `Secure` gửi qua HTTP.
+qua HTTP, và Safari cùng các trình duyệt nhúng bỏ cookie `Secure` gửi qua HTTP. Cùng nguyên
+tắc, thư viện OIDC của cổng chỉ được gọi Keycloak qua HTTP khi `OIDC_ISSUER_INTERNAL` khai là
+`http://` (#583); khai `https://` thì phép kiểm HTTPS của thư viện giữ nguyên, nên đưa lên
+HTTPS là đổi cấu hình chứ không sửa mã.
+
+Client `dx-portal` của realm mẫu bật *Direct access grants* — đổi thẳng tên và mật khẩu lấy
+token, không qua trình duyệt — chỉ để bộ kiểm thử và kịch bản kiểm chứng
+(`scripts/kiem_chung/`) đăng nhập được mà không cần trình duyệt. Cổng không dùng luồng này: nó
+luôn đi luồng mã ủy quyền kèm PKCE. Triển khai thật tắt cờ này, hoặc tách một client riêng cho
+kiểm thử (#583).
 
 **Làm mới token lúc dựng trang không ghi được cookie** (#150). Access token sống năm phút
 (mặc định của Keycloak); `frontend/lib/api.ts` làm mới khi nó sắp hết hạn. Nhưng Next chỉ
@@ -648,6 +657,7 @@ corelens/
 │   └── goi-loi/                 # [core] ứng dụng khác gọi API của lõi /core/v1 bằng tài khoản dịch vụ (#365)
 ├── docs-site/                   # trang tài liệu theo người đọc, dựng bằng Starlight (#279)
 │   ├── src/content/docs/        # mỗi trang một tệp Markdown; dẫn sang docs/, không chép lại
+│   ├── src/pages/               # trang giới thiệu (trang đầu) và trang Tải về, ngoài Starlight (#589)
 │   └── package-lock.json        # TỆP KHÓA PHIÊN BẢN, bắt buộc commit
 ├── infra/                       # dựng cả cụm bằng một lệnh
 │   ├── docker-compose.yml
@@ -1072,12 +1082,14 @@ tiếp đều là vi phạm khuôn mẫu, kể cả khi nó "chỉ sửa một t
 lại khuôn mẫu này khi review:
 
 ```bash
-grep -rn 'current_state\s*=' backend/app --include='*.py' | grep -v '=='
+grep -rn 'current_state\s*=' backend/app --include='*.py' | grep -v '==' \
+  | grep -Ev '^[^:]+:[0-9]+:[[:space:]]*#'
 ```
 
 Kết quả chỉ được có hai dòng, cả hai trong `engine.py`: một ở `create_case` đặt trạng
 thái đầu, một ở `perform_transition` đặt trạng thái đích. Dòng thứ ba ở bất kỳ tệp nào
-khác là một lần chuyển không có bản ghi nhật ký.
+khác là một lần chuyển không có bản ghi nhật ký. Bộ lọc cuối bỏ dòng chú thích: chú thích
+đầu `escalation.py` nhắc đúng phép gán bị cấm để giải thích vì sao bộ quét không làm vậy.
 
 Hai chi tiết cài đặt giữ cho bảo đảm này không rò rỉ:
 

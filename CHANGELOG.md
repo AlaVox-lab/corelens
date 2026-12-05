@@ -5,6 +5,23 @@ Toàn bộ thay đổi đáng chú ý của dự án được ghi trong tệp n�
 Định dạng dựa trên Keep a Changelog, số phiên bản tuân thủ Semantic Versioning.
 Nội dung được sinh tự động từ lịch sử commit theo chuẩn Conventional Commits.
 
+## [2.0.1] - 2026-12-04
+
+### Sửa lỗi
+
+- **i-mining:** Gọi rõ hồ sơ chưa chuyển về phòng nào ([#578](https://github.com/AlaVox-lab/corelens/issues/578)) ([5632a79](https://github.com/AlaVox-lab/corelens/commit/5632a7993fd364a4e31c3b4894ac1ed6c7836a47))
+- **h-portal:** Sửa liên kết đỏ ở kho tri thức và lỗi hiển thị ([#580](https://github.com/AlaVox-lab/corelens/issues/580)) ([91c6052](https://github.com/AlaVox-lab/corelens/commit/91c605229a5e8f48bedf71c15367d6706064ba4c))
+- **h-auth:** Phép kiểm HTTPS của OIDC bám theo cấu hình ([#584](https://github.com/AlaVox-lab/corelens/issues/584)) ([77e86ad](https://github.com/AlaVox-lab/corelens/commit/77e86ad57bb11068e6826dc973f87d74bef8e7e5))
+- **p-workflow:** Chép bộ quy tắc giữ cả điều kiện trên cạnh ([#586](https://github.com/AlaVox-lab/corelens/issues/586)) ([2a06ad4](https://github.com/AlaVox-lab/corelens/commit/2a06ad44c904f3327261b71ab3fab11d06560148))
+
+### Tài liệu
+
+- **docs:** Cấu hình máy tối thiểu và xác nhận của giảng viên ([#575](https://github.com/AlaVox-lab/corelens/issues/575)) ([75d01db](https://github.com/AlaVox-lab/corelens/commit/75d01db2f4a86cc5347325138553e9525e4ca7db))
+- **docs:** Tên đội và trường dự thi trong README ([#576](https://github.com/AlaVox-lab/corelens/issues/576)) ([dd13cc9](https://github.com/AlaVox-lab/corelens/commit/dd13cc9621334a53d070e6dc38442ade8a582277))
+- **docs:** Cập nhật bảng đối chiếu đề thi và số nhóm API lõi ([#582](https://github.com/AlaVox-lab/corelens/issues/582)) ([c8d4ce2](https://github.com/AlaVox-lab/corelens/commit/c8d4ce2e28a39c1300422d367f93aa0c4c8c5662))
+- **docs:** Lệnh soát một cửa đổi trạng thái bỏ dòng chú thích ([#588](https://github.com/AlaVox-lab/corelens/issues/588)) ([16e8092](https://github.com/AlaVox-lab/corelens/commit/16e809210b7ade989df7db910cb76eb5e01e946c))
+- **docs:** Trang giới thiệu và trang Tải về cho trang tài liệu ([#590](https://github.com/AlaVox-lab/corelens/issues/590)) ([cdc2af5](https://github.com/AlaVox-lab/corelens/commit/cdc2af5cfef66a44ceb22b036e09a52c45687421))
+
 ## [2.0.0] - 2026-11-27
 
 ### Tài liệu

@@ -200,9 +200,13 @@ async function CuocDangMo({ cuoc, bayGio }: { cuoc: CuocTroChuyen; bayGio: Date 
         <div className="than">
           <b title={ho_so.title}>{ho_so.title}</b>
           <small>
-            <span className="mono">{ho_so.code}</span>· Hạn:{" "}
-            <span className="chu-han" data-muc={dongHo.canhBao ? "qua" : undefined}>
-              {dongHo.cau}
+            <span className="mono">{ho_so.code}</span>
+            {/* Chữ "Hạn:" và câu hạn là một khối: câu dài xuống dòng thì đi cùng chữ "Hạn:", không để nó lơ lửng */}
+            <span className="the-hs-han">
+              · Hạn:{" "}
+              <span className="chu-han" data-muc={dongHo.canhBao ? "qua" : undefined}>
+                {dongHo.cau}
+              </span>
             </span>
           </small>
         </div>

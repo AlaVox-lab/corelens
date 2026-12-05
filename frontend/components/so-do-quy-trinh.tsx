@@ -49,7 +49,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
-import { CAO_NUT, RONG_NUT, boCucSoDo, type HuongBoCuc } from "@/lib/bo-cuc-quy-trinh";
+import { CAO_NUT, RONG_NUT, boCucSoDo, type HuongBoCuc, type KhungVe } from "@/lib/bo-cuc-quy-trinh";
 import { giamChuyenDong } from "@/lib/chuyen-dong";
 import { thoiLuongLamViec } from "@/lib/dinh-dang";
 import {
@@ -110,7 +110,14 @@ type DuLieuCanh = {
 };
 
 type NutRF = Node<DuLieuNut, "trangThai">;
+/**
+ * Nút ẩn đúng bằng khung vẽ (lib/bo-cuc-quy-trinh.ts): nút ẩn không vẽ ra DOM, chỉ để React Flow đưa sơ đồ về vừa
+ * khung tính cả đường quay ngược đi vòng ngoài hàng nút — không có nó thì phần vòng bị cắt ở mép khung.
+ */
+type KhungRF = Node<Record<string, never>, "khungVe">;
 type CanhRF = Edge<DuLieuCanh, "quyTrinh">;
+
+const MA_NUT_KHUNG = "__khung-ve";
 
 // Nét vẽ: dày theo căn bậc hai của số lượt, chặn dưới và trên
 const BE_DAY_TOI_THIEU = 1.6;
@@ -285,6 +292,7 @@ function useManHep(): boolean {
 type CauTruc = {
   khoa: string;
   huong: HuongBoCuc;
+  khung: KhungVe;
   nut: {
     ma: string;
     x: number;
@@ -355,6 +363,7 @@ function dungCauTruc(d: QuyTrinhThucTe, huong: HuongBoCuc): CauTruc {
   return {
     khoa: `${huong}|${[...ma].sort().join(",")}|${canh.map((c) => c.khoa).join(",")}`,
     huong,
+    khung: bo.khung,
     nut: bo.nut.map((n) => ({ ma: n.ma, x: n.x, y: n.y, tt: trangThai.get(n.ma) ?? null })),
     canh,
   };
@@ -399,8 +408,11 @@ type DauVaoSoDo = {
   onChonNhanh: (kind: string) => void;
 };
 
-/** Cách đưa sơ đồ về vừa khung. Chừa rìa rộng vì đường quay ngược đi vòng ngoài các nút. */
-const VUA_KHUNG = { padding: 0.14, maxZoom: 1.1 };
+/**
+ * Cách đưa sơ đồ về vừa khung. Tính cả nút ẩn bằng khung vẽ (`KhungRF`), nên đường quay ngược đi vòng ngoài các nút
+ * cũng nằm trọn trong khung.
+ */
+const VUA_KHUNG = { padding: 0.08, maxZoom: 1.1, includeHiddenNodes: true };
 
 function dongHoLuc(): number {
   return giamChuyenDong() ? 0 : 200;
@@ -497,7 +509,7 @@ function KhungBen({
 
   const { nodes, edges } = useMemo(() => {
     const chung = duLieu.bottlenecks.overall_median_wait_seconds;
-    const nodes: NutRF[] = cauTruc.nut.map(({ ma, x, y, tt }) => {
+    const nutTrangThai: NutRF[] = cauTruc.nut.map(({ ma, x, y, tt }) => {
       const nhan = nhanTrangThai(duLieu, ma);
       const coTheBam = !!tt && tt.longest_waits.length > 0;
       const trungVi = tt?.median_wait_seconds ?? null;
@@ -557,6 +569,19 @@ function KhungBen({
         },
       };
     });
+    const nutKhung: KhungRF = {
+      id: MA_NUT_KHUNG,
+      type: "khungVe",
+      position: { x: cauTruc.khung.x, y: cauTruc.khung.y },
+      width: cauTruc.khung.rong,
+      height: cauTruc.khung.cao,
+      hidden: true,
+      draggable: false,
+      selectable: false,
+      focusable: false,
+      data: {},
+    };
+    const nodes: (NutRF | KhungRF)[] = [...nutTrangThai, nutKhung];
 
     const edges: CanhRF[] = cauTruc.canh.map((c) => {
       const nhanTu = nhanTrangThai(duLieu, c.tu);
