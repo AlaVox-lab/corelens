@@ -20,6 +20,17 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # Quét lỗ hổng và sinh SBOM SPDX cho bốn ảnh tự dựng (#451, #481). Một công cụ cho cả hai việc: Trivy 0.77.0
+  # (Apache-2.0), chạy bằng ảnh chính thức ghim thẻ kèm mã băm thay vì một action bên thứ ba — cùng đúng lệnh chạy được
+  # trên máy (CONTRIBUTING.md mục 7), và CI không nhận thêm mã của ai khác. Nâng phiên bản: đổi dòng này và
+  # docs/dependencies.md, chọn bản phát hành trước ít nhất hai tuần.
+  TRIVY: ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+  # Cổng lỗ hổng CRITICAL ĐÃ CÓ BẢN VÁ (mức khác, và lỗ hổng chưa có bản vá, chỉ báo): "1" làm hỏng job, "0" chỉ báo —
+  # in cảnh báo nổi bật và ghi vào tóm tắt lần chạy nhưng job vẫn xanh. Đang "0" vì lúc đưa bước này vào, ảnh khai-pha
+  # (pillow) và ảnh Superset (ảnh gốc) còn lỗ hổng như vậy; nâng ảnh xong thì đổi thành "1" để cổng chặn (#598).
+  QUET_CHAN: "0"
+
 jobs:
   header:
     name: Header giấy phép
@@ -174,6 +185,109 @@ jobs:
             -f infra/docker-compose.cum-thu.yml config -q
       - name: Dựng ảnh dịch vụ, dịch vụ khai phá và giao diện
         run: $COMPOSE build backend khai-pha frontend
+      # Quét lỗ hổng và sinh SBOM ba ảnh vừa dựng (#451, #481), ngay sau khi ảnh có để khỏi dựng lại; ảnh thứ tư,
+      # Superset, dựng ở job bang-dieu-khien nên được quét ở đó. Cờ và cổng QUET_CHAN giải thích ở khối env đầu tệp.
+      #   - SBOM làm trước: Trivy tắt quét bảo mật khi xuất SPDX nên không cần cơ sở dữ liệu lỗ hổng, không phụ thuộc
+      #     mạng. --cache-backend memory để nội dung không đổi theo bộ đệm phân tích lớp ảnh (đo trên máy: bộ đệm của một
+      #     lần quét trước làm tệp thiếu mục `files`).
+      #   - Cơ sở dữ liệu lỗ hổng: Trivy tự thử lần lượt mirror.gcr.io rồi ghcr.io (--db-repository mặc định); ngoài ra
+      #     ba lần thử, nghỉ 15 rồi 30 giây giữa các lần. Vẫn không tải được thì CẢNH BÁO nổi bật và bỏ qua bước quét —
+      #     job không đỏ vì mạng, SBOM vẫn có (đã thử trên máy khi cắt mạng). Không dùng actions/cache: tệp cơ sở dữ liệu
+      #     do root ghi nên phải chown mới lưu được, mà một lần tải chỉ khoảng 150 MiB, 30 giây (đo trên máy).
+      #   - --exit-code 10: Trivy thoát 1 khi chính nó lỗi, nên mã 10 mới là "có lỗ hổng CRITICAL đã có bản vá".
+      #   - --skip-java-db-update: ảnh của nhóm không có tệp .jar (đã kiểm ở lần quét thử), khỏi tải thêm cơ sở dữ liệu Java.
+      - name: Quét lỗ hổng và sinh SBOM của ảnh dịch vụ, khai phá và giao diện
+        run: |
+          V=$(grep -E '^DXLAB_VERSION=' infra/.env | cut -d= -f2)
+          mkdir -p quet-anh "$HOME/.cache/trivy"
+          trivy() {
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+              -v "$HOME/.cache/trivy:/root/.cache/trivy" -v "$PWD/quet-anh:/out" "$TRIVY" "$@"
+          }
+          for a in backend khai-pha frontend; do
+            trivy image --no-progress --cache-backend memory --format spdx-json \
+              --output "/out/corelens-$a.spdx.json" "dxlab-$a:$V"
+          done
+          csdl=0
+          for lan in 1 2 3; do
+            if trivy image --no-progress --download-db-only; then csdl=1; break; fi
+            echo "::warning::Lần $lan/3 tải cơ sở dữ liệu lỗ hổng không được"
+            if [ "$lan" -lt 3 ]; then sleep $((lan * 15)); fi
+          done
+          if [ "$csdl" = 0 ]; then
+            echo "::warning title=Không quét được lỗ hổng::Không tải được cơ sở dữ liệu lỗ hổng sau ba lần (mạng, hoặc máy chủ chứa nó giới hạn tải): bước quét bị bỏ qua, SBOM vẫn có. Chạy lại job."
+            echo "### Quét lỗ hổng ảnh: BỎ QUA — không tải được cơ sở dữ liệu lỗ hổng" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          co=0
+          { echo "### Quét lỗ hổng ảnh"; echo; echo "| Ảnh | CRITICAL đã có bản vá |"; echo "|---|---|"; } >> "$GITHUB_STEP_SUMMARY"
+          for a in backend khai-pha frontend; do
+            trivy image --no-progress --skip-db-update --skip-java-db-update --scanners vuln --format json \
+              --output "/out/quet-lo-hong-$a.json" --exit-code 0 "dxlab-$a:$V"
+            ma=0
+            trivy image --no-progress --skip-db-update --skip-java-db-update --scanners vuln \
+              --severity CRITICAL --ignore-unfixed --exit-code 10 "dxlab-$a:$V" || ma=$?
+            case $ma in
+              0) echo "| $a | không |" >> "$GITHUB_STEP_SUMMARY" ;;
+              10)
+                co=1
+                echo "| $a | **CÓ** — bảng trong nhật ký bước này, đầy đủ ở artifact quet-lo-hong-$a |" >> "$GITHUB_STEP_SUMMARY"
+                echo "::warning title=Lỗ hổng CRITICAL đã có bản vá::Ảnh $a có lỗ hổng CRITICAL đã có bản vá (bảng ở nhật ký bước này; QUET_CHAN=$QUET_CHAN)"
+                ;;
+              *) echo "::error::Trivy lỗi (mã $ma) khi quét ảnh $a"; exit 1 ;;
+            esac
+          done
+          if [ "$co" = 1 ] && [ "$QUET_CHAN" = 1 ]; then
+            echo "::error::Có lỗ hổng CRITICAL đã có bản vá (QUET_CHAN=1)"; exit 1
+          fi
+      - name: Lưu kết quả quét lỗ hổng — backend
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: quet-lo-hong-backend
+          path: quet-anh/quet-lo-hong-backend.json
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Lưu kết quả quét lỗ hổng — khai-pha
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: quet-lo-hong-khai-pha
+          path: quet-anh/quet-lo-hong-khai-pha.json
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Lưu kết quả quét lỗ hổng — frontend
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: quet-lo-hong-frontend
+          path: quet-anh/quet-lo-hong-frontend.json
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Lưu SBOM — backend
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sbom-backend
+          path: quet-anh/corelens-backend.spdx.json
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Lưu SBOM — khai-pha
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sbom-khai-pha
+          path: quet-anh/corelens-khai-pha.spdx.json
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Lưu SBOM — frontend
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sbom-frontend
+          path: quet-anh/corelens-frontend.spdx.json
+          if-no-files-found: ignore
+          retention-days: 90
       # Giấy phép mọi gói, kể cả gián tiếp (#418): npm đọc từ tệp khóa, Python đọc trong ảnh vừa dựng.
       # Danh sách cho phép ở scripts/giay_phep.toml; báo cáo lưu kèm lần chạy để đính vào bản phát hành.
       - name: Giấy phép phụ thuộc bắc cầu nằm trong danh sách cho phép
@@ -260,6 +374,60 @@ jobs:
       # infra/superset/bang-dieu-khien/ (#304). Keycloak không cần cho bước này.
       - name: Dựng và bật PostgreSQL, dịch vụ ứng dụng, Superset
         run: $COMPOSE up -d --build --wait --wait-timeout 600 postgres backend superset
+      # Quét lỗ hổng và sinh SBOM ảnh Superset dẫn xuất (#451, #481), cùng cách với job cum — giải thích ở đó. Ảnh có
+      # nhãn theo SUPERSET_VERSION (infra/docker-compose.yml). Lỗ hổng ở đây phần lớn nằm sẵn trong ảnh gốc
+      # apache/superset đã ghim mã băm (ADR-0003), nhóm không tự thêm.
+      - name: Quét lỗ hổng và sinh SBOM của ảnh Superset
+        run: |
+          S=$(grep -E '^SUPERSET_VERSION=' infra/.env | cut -d= -f2)
+          mkdir -p quet-anh "$HOME/.cache/trivy"
+          trivy() {
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+              -v "$HOME/.cache/trivy:/root/.cache/trivy" -v "$PWD/quet-anh:/out" "$TRIVY" "$@"
+          }
+          trivy image --no-progress --cache-backend memory --format spdx-json \
+            --output /out/corelens-superset.spdx.json "dxlab-superset:$S"
+          csdl=0
+          for lan in 1 2 3; do
+            if trivy image --no-progress --download-db-only; then csdl=1; break; fi
+            echo "::warning::Lần $lan/3 tải cơ sở dữ liệu lỗ hổng không được"
+            if [ "$lan" -lt 3 ]; then sleep $((lan * 15)); fi
+          done
+          if [ "$csdl" = 0 ]; then
+            echo "::warning title=Không quét được lỗ hổng::Không tải được cơ sở dữ liệu lỗ hổng sau ba lần (mạng, hoặc máy chủ chứa nó giới hạn tải): bước quét bị bỏ qua, SBOM vẫn có. Chạy lại job."
+            echo "### Quét lỗ hổng ảnh Superset: BỎ QUA — không tải được cơ sở dữ liệu lỗ hổng" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          trivy image --no-progress --skip-db-update --skip-java-db-update --scanners vuln --format json \
+            --output /out/quet-lo-hong-superset.json --exit-code 0 "dxlab-superset:$S"
+          ma=0
+          trivy image --no-progress --skip-db-update --skip-java-db-update --scanners vuln \
+            --severity CRITICAL --ignore-unfixed --exit-code 10 "dxlab-superset:$S" || ma=$?
+          case $ma in
+            0) echo "### Quét lỗ hổng ảnh Superset: không có lỗ hổng CRITICAL đã có bản vá" >> "$GITHUB_STEP_SUMMARY" ;;
+            10)
+              echo "### Quét lỗ hổng ảnh Superset: CÓ lỗ hổng CRITICAL đã có bản vá — bảng trong nhật ký bước này, đầy đủ ở artifact quet-lo-hong-superset" >> "$GITHUB_STEP_SUMMARY"
+              echo "::warning title=Lỗ hổng CRITICAL đã có bản vá::Ảnh superset có lỗ hổng CRITICAL đã có bản vá (bảng ở nhật ký bước này; QUET_CHAN=$QUET_CHAN)"
+              if [ "$QUET_CHAN" = 1 ]; then echo "::error::Có lỗ hổng CRITICAL đã có bản vá (QUET_CHAN=1)"; exit 1; fi
+              ;;
+            *) echo "::error::Trivy lỗi (mã $ma) khi quét ảnh superset"; exit 1 ;;
+          esac
+      - name: Lưu kết quả quét lỗ hổng — superset
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: quet-lo-hong-superset
+          path: quet-anh/quet-lo-hong-superset.json
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Lưu SBOM — superset
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sbom-superset
+          path: quet-anh/corelens-superset.spdx.json
+          if-no-files-found: ignore
+          retention-days: 90
       - name: Dashboard và mọi biểu đồ đã nạp, đọc được view báo cáo
         run: |
           q() { docker exec dxlab-postgres psql -U dxlab -d "$1" -At -c "$2"; }
