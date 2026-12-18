@@ -167,7 +167,7 @@ class Settings(BaseSettings):
     recommendation_max_tokens: int = 400
     # Số câu khuyến nghị tối đa mô hình được viết; câu sai số bị bỏ nên có thể hiện ít hơn
     recommendation_max_sentences: int = 4
-    # Bộ nhớ đệm theo khoảng ngày, phạm vi và chính kết quả khai phá: cùng dữ liệu thì không hỏi lại
+    # Bộ nhớ đệm theo khoảng ngày, phạm vi và những gì khuyến nghị dựa vào (`khoa_dem`): cùng số liệu thì không hỏi lại
     recommendation_cache_size: int = 64
     # Lần sinh hỏng (mô hình không tới được, quá hạn) nhớ chừng này giây rồi mới thử lại
     recommendation_retry_after_seconds: int = 120

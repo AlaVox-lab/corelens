@@ -15,6 +15,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import socket
 import threading
@@ -328,6 +329,27 @@ def test_sinh_o_nen_loai_cau_sai_so_va_dung_bo_nho_dem(client, mo_hinh_gia):
     assert _hoi(client).json()["status"] == khuyen_nghi.DANG_SINH
     _cho_xong(client)
     assert mo_hinh_gia.so_lan == 2
+
+
+def test_khoa_dem_khong_doi_khi_chi_thoi_gian_cho_ho_so_dang_mo_tang():
+    """Trong giờ làm việc, thời gian chờ của hồ sơ đang mở tăng từng giây giữa hai lần màn hỏi lại. Khóa
+    băm cả kết quả thì đổi mỗi lần, khuyến nghị sinh lại mãi và màn không bao giờ nhận được."""
+    kq = _kq()
+    kq["states"][0]["longest_waits"] = [{"case_id": 1, "seconds": 311587}]
+    tu, den = dt.date.fromisoformat(TU), dt.date.fromisoformat(DEN)
+    truoc = khuyen_nghi.khoa_dem(tu, den, None, kq)
+    kq["states"][0]["longest_waits"][0]["seconds"] = 311590
+    assert khuyen_nghi.khoa_dem(tu, den, None, kq) == truoc
+    # Số mô hình đọc đổi thì khóa đổi
+    kq["cases_count"] = 1300
+    assert khuyen_nghi.khoa_dem(tu, den, None, kq) != truoc
+    # Nhãn của trạng thái không vào bảng dữ kiện (không có trung vị chờ) vẫn do phép kiểm tên đọc: đổi thì khóa đổi
+    kq = _kq()
+    kq["states"].append({"code": "tt-xong", "label": "Hoàn tất", "median_wait_seconds": None,
+                         "is_bottleneck": False, "longest_waits": [], "by_request_type": [], "by_department": []})
+    truoc_nhan = khuyen_nghi.khoa_dem(tu, den, None, kq)
+    kq["states"][1]["label"] = "Đã xong"
+    assert khuyen_nghi.khoa_dem(tu, den, None, kq) != truoc_nhan
 
 
 def test_diem_nghen_bi_bo_trong_thi_co_cau_khuon_tu_du_lieu(mo_hinh_gia):
