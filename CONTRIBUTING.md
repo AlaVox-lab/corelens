@@ -433,8 +433,21 @@ Mỗi issue phải có đúng một nhãn từ mỗi nhóm bắt buộc:
    *bao-cao-giay-phep* của lần chạy CI trên pull request phát hành cuối cùng vào `main` (CI chỉ chạy trên
    pull request, không chạy trên thẻ), hoặc sinh ở máy bằng
    `python scripts/quet_giay_phep.py --anh backend=dxlab-backend:<thẻ> --anh khai-pha=dxlab-khai-pha:<thẻ> --bao-cao bao-cao-giay-phep.md`
-   (`<thẻ>` là `DXLAB_VERSION` trong `infra/.env`)
+   (`<thẻ>` là `DXLAB_VERSION` trong `infra/.env`). Đính kèm thêm bốn tệp danh mục thành phần phần mềm (SBOM,
+   SPDX JSON) `corelens-backend.spdx.json`, `corelens-khai-pha.spdx.json`, `corelens-frontend.spdx.json` và
+   `corelens-superset.spdx.json` (#481), tải từ các artifact *sbom-backend*, *sbom-khai-pha*, *sbom-frontend*
+   (job *Cụm*) và *sbom-superset* (job *Bảng điều khiển*) của cùng lần chạy CI đó. Sinh ở máy thì chạy, với
+   `$TRIVY` là giá trị ghim ở khối `env` đầu `.github/workflows/ci.yml`, cho từng ảnh:
+   `docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/out" $TRIVY image --no-progress --cache-backend memory --format spdx-json --output /out/corelens-<ảnh>.spdx.json dxlab-<ảnh>:<thẻ>`
+   (ảnh Superset mang thẻ `SUPERSET_VERSION`, không phải `DXLAB_VERSION`)
 6. Cập nhật `CHANGELOG.md` vào kho mã
+
+**Đọc kết quả quét lỗ hổng ảnh** (#451). Mỗi lần CI chạy lưu các artifact *quet-lo-hong-backend*,
+*quet-lo-hong-khai-pha*, *quet-lo-hong-frontend* (job *Cụm*) và *quet-lo-hong-superset* (job *Bảng điều khiển*):
+JSON đầy đủ mọi mức của Trivy, giữ 90 ngày. Tóm tắt từng ảnh nằm ở trang tóm tắt của lần chạy, bảng lỗ hổng
+CRITICAL ở nhật ký bước *Quét lỗ hổng và sinh SBOM…*. Chỉ lỗ hổng mức **CRITICAL đã có bản vá** mới làm hỏng job,
+và chỉ khi biến `QUET_CHAN` ở đầu `ci.yml` là `"1"` (đang `"0"`: chỉ cảnh báo cho tới khi xong #598); mức khác và lỗ hổng chưa có bản vá
+chỉ để đọc. Không tải được cơ sở dữ liệu lỗ hổng thì bước quét tự bỏ qua kèm cảnh báo, job không đỏ vì mạng.
 
 ### 7.1. Đăng trang tài liệu
 
