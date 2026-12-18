@@ -83,8 +83,10 @@ Nói thẳng để người đọc cân nhắc đúng:
 - **Điều kiện rẽ nhánh còn hẹp.** Điều kiện trên cạnh chỉ nối bằng "và", và mỗi điều kiện chỉ so một
   trường riêng của hồ sơ với một hằng số; chưa có "hoặc", chưa so trường quyết định như phòng hay mức
   ưu tiên.
-- **Chưa đo tải, chưa tối ưu cho quy mô lớn.** Hệ thống chỉ cần chạy tốt ở quy mô trình diễn; kho chưa
-  có số đo tải.
+- **Chưa tối ưu cho quy mô lớn.** Hệ thống chỉ cần chạy tốt ở quy mô trình diễn. Kho có kịch bản đo tải và số
+  đo trên một máy (mục *Sức chứa đã đo* của trang
+  [Cài đặt](../docs-site/src/content/docs/cai-dat/cai-dat.md)): 10 tới 50 người thao tác cùng lúc không lỗi,
+  ở 100 người thời gian phản hồi vượt 2 giây. Chưa đo cấu hình tối thiểu và chưa đo nhiều bản dịch vụ ứng dụng.
 - **Chưa có kho kết nối dựng sẵn.** Hệ thống khác nối với Corelens qua API `/core/v1` và webhook ký
   HMAC (có ví dụ trong `examples/goi-loi/`), nhưng không có bộ kết nối dựng sẵn tới từng công cụ cụ thể
   như các sản phẩm thương mại.

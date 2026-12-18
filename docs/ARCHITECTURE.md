@@ -2924,7 +2924,9 @@ Không xây dựng những thứ sau vào mã nguồn ở giai đoạn hiện t�
 - Ứng dụng di động
 - Đa ngôn ngữ giao diện
 - Thanh toán, tích hợp hệ thống tài chính
-- Tối ưu hiệu năng cho quy mô lớn — hệ thống chỉ cần chạy tốt ở quy mô trình diễn
+- Tối ưu hiệu năng cho quy mô lớn — hệ thống chỉ cần chạy tốt ở quy mô trình diễn; sức chứa đã đo trên một máy
+  (10–50 người thao tác cùng lúc không lỗi, 100 người vượt ngưỡng 2 giây) ở mục *Sức chứa đã đo* của trang
+  [Cài đặt](../docs-site/src/content/docs/cai-dat/cai-dat.md), đo bằng `scripts/kiem_chung/do_tai.py`
 
 Nếu một yêu cầu chạm vào danh sách này, dừng lại và trao đổi trước khi thực hiện.
 
