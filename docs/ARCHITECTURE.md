@@ -1720,8 +1720,12 @@ soạn bằng công cụ. Số đo ở trang *Mô hình ngôn ngữ* của `docs
   gắn căn cứ như câu mô hình. Câu xếp theo thứ tự vấn đề (điểm nghẽn lớn trước); `template_sentences` đếm số
   câu khuôn. Trạng thái không có bước chính thì không có vai để nhắc, bỏ trống như trước
 - **Không chờ, không hỏi lại**: lần hỏi đầu xếp việc sinh vào một luồng nền và trả `pending`; màn hỏi lại 3
-  giây một lần. Bộ nhớ đệm trong tiến trình theo khoảng ngày, phạm vi và **mã băm của chính kết quả khai
-  phá** — cùng dữ liệu thì có ngay, số đổi thì sinh lại; lần hỏng nhớ `DXLAB_RECOMMENDATION_RETRY_AFTER_SECONDS`
+  giây một lần. Bộ nhớ đệm trong tiến trình theo khoảng ngày, phạm vi và **mã băm của những gì khuyến nghị
+  dựa vào** (`khoa_dem`): bảng dữ kiện mô hình đọc, xếp hạng điểm nghẽn, nhãn trạng thái, vai đi bước tiếp
+  (`turns`) và các bảng nhãn (`role_labels`, `labels`). Không băm cả kết quả khai phá, vì thời gian chờ của
+  hồ sơ đang mở (`longest_waits`) tăng từng giây,
+  khóa đổi ở mỗi lần màn hỏi lại và khuyến nghị sinh lại mãi mà không bao giờ tới tay màn. Cùng số liệu thì có
+  ngay, số mô hình đọc đổi thì sinh lại; lần hỏng nhớ `DXLAB_RECOMMENDATION_RETRY_AFTER_SECONDS`
 - **Chỉ để đọc**: không ghi gì, không đổi cấu hình nào. Khối *Khuyến nghị cải tiến* nằm dưới câu kết luận,
   ghi "Gợi ý của hệ thống"; mô hình tắt hay không câu nào qua phép kiểm thì khối không hiện, màn vẫn đủ
   câu kết luận tất định
