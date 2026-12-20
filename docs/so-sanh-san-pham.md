@@ -8,6 +8,8 @@ nước và quốc tế, để chỉ ra dự án khác ở đâu và còn kém �
 "không thấy" nghĩa là tài liệu đã đọc không nhắc tới — không có nghĩa là sản phẩm chắc chắn không
 có; ô ghi "chưa kiểm" là chưa tìm được trang nguồn để xác nhận. Đường dẫn nguồn ở cuối tài liệu.
 
+**Cập nhật 18/12/2026 theo `v2.0.1`:** phần nói về Corelens (cột Corelens của bảng ở mục 2, mục 3 và mục 4) được đối chiếu lại với bản `v2.0.1`, còn phần về các sản phẩm khác giữ nguyên như đã mở ngày 01/11/2026.
+
 ---
 
 ## 1. Ba nhóm sản phẩm
@@ -27,13 +29,13 @@ rồi giao người xử lý.
 
 | Tiêu chí | Jira Service Management | ServiceNow | Zammad | GLPI | osTicket | Base Request | 1Office | MISA AMIS Quy trình | **Corelens** |
 |---|---|---|---|---|---|---|---|---|---|
-| Giấy phép | Thương mại | Thương mại | AGPL-3.0 | GPL-3.0 | GPL-2.0 | Thương mại | Thương mại | Thương mại | **MIT** |
+| Giấy phép | Thương mại | Thương mại | AGPL-3.0 | GPL-3.0 | GPL-2.0 | Thương mại | Thương mại | Thương mại | **MIT**; riêng dịch vụ khai phá quy trình: **AGPL-3.0-or-later** |
 | Tự cài trên máy chủ riêng | Có bản tự quản (Server, Data Center) | Không thấy | Có | Có | Có | Không thấy | Không thấy | Không thấy | **Có**, một lệnh Docker Compose |
 | Hạn xử lý theo lịch làm việc | Có (lịch SLA) | Có | Có (lịch, ngày lễ) | Có (lịch gắn SLA) | Không thấy | Có hạn cho từng người duyệt | Không thấy | Có cảnh báo chậm tiến độ | **Có**: lịch, ngày lễ Việt Nam, hệ số theo mức ưu tiên |
 | Tự leo thang khi quá hạn | Chưa kiểm | Báo người được giao và quản lý ở 75% hạn và khi quá hạn | Qua trigger | Có mức leo thang | Không thấy | Không thấy | Không thấy | Không thấy | **Có**, cạnh hệ thống trong quy trình |
 | Định tuyến | Chưa kiểm | Chưa kiểm | Chưa kiểm | Chưa kiểm | Chưa kiểm | Chuỗi người duyệt của nhóm đề xuất | Chuỗi duyệt của từng đối tượng | Chuỗi duyệt, rẽ nhánh theo điều kiện | **Điều phối viên chọn phòng cho từng hồ sơ**, phòng được từ chối |
 | Quy trình nằm ở đâu | Chưa kiểm | Chưa kiểm | Chưa kiểm | Chưa kiểm | Chưa kiểm | Giao diện cấu hình nhóm đề xuất | Giao diện nút (node) | Trình thiết kế quy trình, hơn 500 mẫu | **Bảng dữ liệu** (trạng thái, cạnh, vai trò, ràng buộc), đọc được và kiểm thử được |
-| Nhật ký phục vụ khai phá quy trình | Không thấy | Có sản phẩm Process Mining riêng | Không thấy | Không thấy | Không thấy | Không thấy | Không thấy | Có lịch sử hoạt động | **Có**: nhật ký chỉ ghi thêm theo dạng `case_id, activity, timestamp`; khai phá ở Giai đoạn 4 |
+| Nhật ký phục vụ khai phá quy trình | Không thấy | Có sản phẩm Process Mining riêng | Không thấy | Không thấy | Không thấy | Không thấy | Không thấy | Có lịch sử hoạt động | **Có**: nhật ký chỉ ghi thêm theo dạng `case_id, activity, timestamp`, và khai phá đã chạy trong một dịch vụ riêng — dựng lại quy trình thực tế từ nhật ký, chỉ ra điểm nghẽn và nhánh lệch |
 | Tiếng Việt | Chưa kiểm | Chưa kiểm | Chưa kiểm | Chưa kiểm | Chưa kiểm | Gốc tiếng Việt | Gốc tiếng Việt | Gốc tiếng Việt | **Gốc tiếng Việt** |
 
 ## 3. Điểm khác của Corelens
@@ -51,8 +53,12 @@ rồi giao người xử lý.
    trong cùng giao dịch với việc đổi hồ sơ, phân biệt người bấm với hệ thống tự đi, đánh dấu cạnh
    làm lại. Trong các sản phẩm đã xem, chỉ ServiceNow có khai phá quy trình, và là sản phẩm
    thương mại bán riêng.
-4. **Giấy phép MIT, tự cài bằng một lệnh.** Không phụ thuộc nhà cung cấp; doanh nghiệp giữ dữ liệu
-   trên máy chủ của mình. Các thành phần lắp ghép (Keycloak, SeaweedFS, Superset) đều Apache-2.0.
+4. **Phần lớn mã theo giấy phép MIT, tự cài bằng một lệnh.** Không phụ thuộc nhà cung cấp; doanh
+   nghiệp giữ dữ liệu trên máy chủ của mình. Kho theo mô hình nhiều giấy phép (`LICENSES.md`): các
+   nền tảng lõi lắp ghép (Keycloak, Apache APISIX, SeaweedFS, Superset) theo Apache-2.0 và chạy như dịch
+   vụ độc lập; dịch vụ khai phá quy trình theo AGPL-3.0-or-later vì dùng thư viện PM4Py, nên được tách
+   thành một dịch vụ riêng, nói chuyện với phần còn lại qua HTTP; kho tri thức Wiki.js (AGPL-3.0) là
+   thành phần tùy chọn, cũng chạy nguyên bản như dịch vụ độc lập.
 5. **Thiết kế cho Việt Nam từ đầu.** Lịch làm việc và ngày lễ theo Bộ luật Lao động 2019, từ ngữ
    giao diện thống nhất bằng tiếng Việt.
 
@@ -62,12 +68,32 @@ Nói thẳng để người đọc cân nhắc đúng:
 
 - **Độ trưởng thành.** Các sản phẩm trên có nhiều năm vận hành và nhiều khách hàng; Corelens là
   dự án dự thi, chưa triển khai thật ở doanh nghiệp nào.
-- **Chưa có màn quản trị cấu hình** — sửa quy trình hiện là sửa dữ liệu khởi tạo (#255).
-- **Chưa gửi thông báo thư điện tử** (#251), chưa có ứng dụng di động.
-- **Chưa có khai phá quy trình** — tầng Dữ liệu đã có bảng điều khiển (v0.9.0), tầng Trí tuệ (v0.10.0) chưa làm.
-- **Ít tích hợp.** Không có kho tích hợp sẵn với công cụ khác như các sản phẩm thương mại.
-- **Một bộ quy tắc mẫu.** Phần mềm phê duyệt trong nước có hàng trăm mẫu quy trình; Corelens có
-  một bộ quy tắc mẫu cho bốn loại yêu cầu.
+- **Chưa có ứng dụng di động.** Cổng người dùng là ứng dụng web.
+- **Ít mẫu quy trình.** Phần mềm phê duyệt trong nước có hàng trăm mẫu quy trình; Corelens có hai:
+  cổng yêu cầu nội bộ (bốn loại yêu cầu) và đề xuất mua sắm duyệt hai cấp.
+- **Động cơ quy trình chưa tách thành dịch vụ riêng.** Động cơ máy trạng thái chạy chung một dịch vụ
+  với các màn của ứng dụng. API của lõi dưới `/core/v1` đã có phiên bản và không giao diện, nhưng ranh
+  giới đó mới là tiền tố đường dẫn trong cùng một dịch vụ, chưa tách thành tiến trình riêng.
+- **Chưa có màn hay API tạo quy trình mới.** Màn quản trị cấu hình sửa được tham số (hạn xử lý, tên, bật
+  hay tắt) nhưng không thêm dòng, không sửa đồ thị quy trình; thêm một quy trình là khai dữ liệu khởi
+  tạo, hoặc viết một bản sửa dữ liệu (migration) cho cụm đã chạy.
+- **Màn khai phá và bảng điều khiển chỉ phục vụ quy trình mặc định.** Quy trình mua sắm chạy trọn qua
+  API của lõi, nhưng không hiện trong cổng người gửi, không được tính vào biểu đồ của bảng điều khiển và
+  không có trong màn Quy trình thực tế; màn cấu hình cũng chỉ sửa quy trình mặc định.
+- **Điều kiện rẽ nhánh còn hẹp.** Điều kiện trên cạnh chỉ nối bằng "và", và mỗi điều kiện chỉ so một
+  trường riêng của hồ sơ với một hằng số; chưa có "hoặc", chưa so trường quyết định như phòng hay mức
+  ưu tiên.
+- **Chưa tối ưu cho quy mô lớn.** Hệ thống chỉ cần chạy tốt ở quy mô trình diễn. Kho có kịch bản đo tải và số
+  đo trên một máy (mục *Sức chứa đã đo* của trang
+  [Cài đặt](../docs-site/src/content/docs/cai-dat/cai-dat.md)): với một tiến trình, 10 tới 50 người thao tác cùng lúc
+  không lỗi, ở 100 người thời gian phản hồi vượt 2 giây; từ #602 số tiến trình đặt được (`BACKEND_WORKERS`) và ngày
+  20/12 bốn tiến trình chưa vượt ngưỡng ở 100 người (mỗi cấu hình một lượt, máy dùng chung). Chưa đo cấu hình tối thiểu,
+  bậc trên 100 người và nhiều bản container dịch vụ ứng dụng.
+- **Chưa có kho kết nối dựng sẵn.** Hệ thống khác nối với Corelens qua API `/core/v1` và webhook ký
+  HMAC (có ví dụ trong `examples/goi-loi/`), nhưng không có bộ kết nối dựng sẵn tới từng công cụ cụ thể
+  như các sản phẩm thương mại.
+- **Phần triển khai thật nằm ngoài phạm vi.** Chưa có cấu hình mẫu TLS, chưa có két bí mật (bí mật nằm
+  trong `infra/.env`), sao lưu chỉ có bản tay (`scripts/sao_luu.py`) và chưa có sao lưu tự động theo lịch.
 
 ## 5. Nguồn
 

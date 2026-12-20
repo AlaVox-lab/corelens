@@ -70,6 +70,7 @@ from app.workflow.engine import (
 from app.workflow.engine import perform_transition as thuc_hien_chuyen
 from app.workflow.errors import (
     CaseNotFound,
+    CaseVersionConflict,
     FieldNotPermitted,
     GuardViolation,
     InvalidFieldValue,
@@ -139,6 +140,8 @@ router_nguoi_gui = APIRouter()
 MA_HTTP = {
     CaseNotFound: status.HTTP_404_NOT_FOUND,
     TransitionNotAllowed: status.HTTP_409_CONFLICT,
+    # Khóa lạc quan (#425): trang đã cũ dù bước vẫn hợp lệ — cùng 409 với "bước không còn đi được", mã riêng
+    CaseVersionConflict: status.HTTP_409_CONFLICT,
     RoleNotPermitted: status.HTTP_403_FORBIDDEN,
     SystemTransitionOnly: status.HTTP_403_FORBIDDEN,
     # Dùng số trực tiếp: tên hằng 422 của Starlette đổi giữa các phiên bản
@@ -188,10 +191,16 @@ def xep_o_nhap(truong: frozenset[str] | set[str]) -> list[str]:
 
 
 def _bao_loi(loi: TransitionError) -> HTTPException:
-    """Dịch lỗi engine thành phản hồi HTTP, giữ nguyên mã máy đọc được."""
+    """Dịch lỗi engine thành phản hồi HTTP, giữ nguyên mã máy đọc được.
+
+    Khuôn chung `{code, message}`; lệch phiên bản hồ sơ (#425) kèm thêm `current_state` và `version` hiện tại —
+    thứ phía gọi cần để tải lại hay thử lại có chủ đích. Chỉ thêm khóa, không đổi khóa nào của lỗi khác."""
+    chi_tiet: dict = {"code": loi.code, "message": loi.message}
+    if isinstance(loi, CaseVersionConflict):
+        chi_tiet |= {"current_state": loi.current_state, "version": loi.version}
     return HTTPException(
         status_code=MA_HTTP.get(type(loi), status.HTTP_400_BAD_REQUEST),
-        detail={"code": loi.code, "message": loi.message},
+        detail=chi_tiet,
     )
 
 
@@ -862,13 +871,16 @@ def di_buoc(
     note: str | None,
     changes: dict,
     truoc_commit: Callable[[Request], None] | None = None,
+    expected_version: int | None = None,
 ) -> Request:
     """Phần chung của mọi cửa bước chuyển không phải buồng lái, SAU khi cửa nhìn thấy đã qua: kiểm người
     được giao (#83), gọi engine, dịch lỗi, commit, hẹn gợi ý người xử lý (#318). Cổng người gửi và cửa
     trung lập với vai của lõi (#376) cùng gọi — một cửa engine, không bộ kiểm quyền thứ hai.
 
     `truoc_commit` chạy sau khi engine đã chuyển, trong CÙNG giao dịch: điểm hài lòng (#433) ghi ở đây để
-    hỏng thì lần chuyển hoàn tác theo."""
+    hỏng thì lần chuyển hoàn tác theo.
+
+    `expected_version` (#425) chuyển thẳng vào engine, nơi so với phiên bản hồ sơ sau khi khóa dòng."""
     ten_nguoi_duoc_giao = kiem_nguoi_duoc_giao(
         session,
         danh_ba,
@@ -886,6 +898,7 @@ def di_buoc(
             note=note,
             changes=changes,
             assignee_label=ten_nguoi_duoc_giao,
+            expected_version=expected_version,
         )
     except TransitionError as loi:
         session.rollback()
@@ -931,6 +944,7 @@ def chuyen_trang_thai(
         session, danh_ba, tac_vu_nen, actor, case_id,
         to_state=du_lieu.to_state, note=du_lieu.note, changes=du_lieu.changes,
         truoc_commit=(lambda h: ghi_danh_gia(session, h, danh_gia.score, nhan_xet)) if danh_gia else None,
+        expected_version=du_lieu.expected_version,
     )
     return _dung_chi_tiet_nguoi_gui(session, ho_so, actor)
 
@@ -1114,6 +1128,7 @@ def _du_lieu_chi_tiet(session: Session, ho_so: Request, actor: Actor) -> dict:
         "description": ho_so.description,
         "details": ho_so.details or {},
         "detail_fields": [_truong_ra(t) for t in truong_cua_loai(session, ho_so.request_type_code)],
+        "version": ho_so.version,
         "requester_id": ho_so.requester_id,
         "assignee_id": ho_so.assignee_id,
         **_lien_ket_ho_so(session, ho_so, states),

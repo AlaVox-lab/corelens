@@ -16,7 +16,8 @@
 #    ("hai lần") không bắt được — giới hạn đã biết, ghi ở mục 6.6.
 # 2. KHÔNG CHỜ. Màn quy trình thực tế hiện ngay với câu kết luận tất định (`ket-luan-quy-trinh.ts`). Lời
 #    hỏi đầu tiên chỉ xếp việc sinh vào MỘT luồng nền và trả `pending`; màn hỏi lại vài giây một lần.
-# 3. KHÔNG HỎI LẠI. Bộ nhớ đệm theo khoảng ngày, phạm vi phòng và mã băm của chính kết quả khai phá:
+# 3. KHÔNG HỎI LẠI. Bộ nhớ đệm theo khoảng ngày, phạm vi phòng và mã băm của những gì khuyến nghị dựa vào
+#    (`khoa_dem`: bảng dữ kiện, điểm nghẽn, nhãn, vai đi bước tiếp — không phải cả kết quả khai phá):
 #    mở lại màn với cùng dữ liệu thì có ngay; có hồ sơ mới làm số đổi thì sinh lại, nên đoạn khuyến nghị
 #    không bao giờ nói số cũ cạnh sơ đồ số mới. Lần hỏng nhớ một lúc rồi mới thử lại.
 # 4. CHỈ ĐỂ ĐỌC. Không ghi gì vào cơ sở dữ liệu, không đổi cấu hình nào; giao diện ghi rõ "gợi ý của
@@ -547,9 +548,23 @@ _DANG_SINH: set[str] = set()
 
 
 def khoa_dem(tu: dt.date, den: dt.date, phong: list[str] | None, kq: dict) -> str:
-    """Khóa bộ nhớ đệm: khoảng ngày, phạm vi, và mã băm của chính kết quả (kể cả nhãn) — dữ liệu đổi thì
-    khóa đổi."""
-    bam = hashlib.sha256(json.dumps(kq, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()
+    """Khóa bộ nhớ đệm: khoảng ngày, phạm vi, và mã băm của những gì khuyến nghị dựa vào — bảng dữ kiện mô
+    hình đọc, xếp hạng điểm nghẽn, nhãn trạng thái, vai đi bước tiếp, nhãn. Trường nào của kết quả mà `sinh`
+    (kể cả phép kiểm và câu khuôn) đọc thêm thì phải có ở đây, nếu không khóa đứng yên khi nó đổi.
+    KHÔNG băm cả kết quả: thời gian chờ của hồ sơ đang mở
+    (`longest_waits`) tăng từng giây trong giờ làm việc, khóa đổi ở mỗi lần màn hỏi lại nên khuyến nghị sinh
+    lại mãi, không bao giờ tới tay màn. Bảng dữ kiện làm tròn tới phút nên khóa đứng yên đủ lâu."""
+    dua_vao = {
+        "du_kien": bang_du_kien(kq),
+        "nghen": [(r.get("code"), r.get("label"), r.get("is_bottleneck"))
+                  for r in kq.get("bottlenecks", {}).get("ranking", [])],
+        # Phép kiểm tên và đối tượng đọc nhãn của MỌI trạng thái, kể cả trạng thái không có trong bảng dữ kiện
+        "trang_thai": [(t.get("code"), t.get("label")) for t in kq.get("states", [])],
+        "turns": kq.get("turns"),
+        "role_labels": kq.get("role_labels"),
+        "labels": kq.get("labels"),
+    }
+    bam = hashlib.sha256(json.dumps(dua_vao, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()
     return f"{tu.isoformat()}|{den.isoformat()}|{','.join(sorted(phong)) if phong else '*'}|{bam}"
 
 

@@ -155,8 +155,14 @@ def khoa_trung_lap(
 def bam_lenh(than: BaseModel, tham_so_duong: dict[str, Any]) -> str:
     """sha256 của lệnh: thân yêu cầu sau khi kiểm, dạng JSON chuẩn hóa (khóa xếp thứ tự, không khoảng trắng),
     cộng tham số đường. Thứ tự khóa hay khoảng trắng khác nhau vẫn là cùng một lệnh; khác hồ sơ là khác lệnh."""
+    thong_tin = than.model_dump(mode="json")
+    # `expected_version` (#425) thêm vào thân lệnh đi bước sau khi khóa đã có: lệnh không gửi nó giữ đúng dấu
+    # băm như trước, để khóa còn sống qua lần nâng cấp vẫn nhận ra lệnh cũ gửi lại — không báo nhầm
+    # `idempotency-key-reused` cho đúng lệnh mà người tích hợp gửi lại vì mất mạng. Có giá trị thì vào dấu băm.
+    if "expected_version" in thong_tin and thong_tin["expected_version"] is None:
+        del thong_tin["expected_version"]
     chuan = json.dumps(
-        {"body": than.model_dump(mode="json"), "path": tham_so_duong},
+        {"body": thong_tin, "path": tham_so_duong},
         sort_keys=True,
         separators=(",", ":"),
         ensure_ascii=False,
@@ -403,7 +409,8 @@ def _phan_dac_ta(ma_thanh_cong: str) -> dict[str, Any]:
                 "description": (
                     f"Với {TIEU_DE_KHOA}: một lần gọi cùng khóa đang chạy (`idempotency-request-in-progress`, "
                     "kèm `Retry-After`) — thử lại sau. Điểm cuối còn có thể trả 409 vì lý do riêng của nó (ở "
-                    "bước chuyển: cạnh không đi được từ trạng thái hiện tại); phân biệt bằng `detail.code`."
+                    "bước chuyển: cạnh không đi được từ trạng thái hiện tại `transition-not-allowed`, hay "
+                    "`expected_version` lệch phiên bản hồ sơ `case-version-conflict`); phân biệt bằng `detail.code`."
                 ),
             },
         },

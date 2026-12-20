@@ -27,6 +27,19 @@
             "title": "Changes",
             "type": "object"
           },
+          "expected_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Phiên bản hồ sơ (`version` của chi tiết hồ sơ) mà người gọi đang xem — tùy chọn. Có giá trị mà hồ sơ đã sang phiên bản khác thì bước bị từ chối bằng 409 `case-version-conflict` kèm `current_state` và `version` hiện tại, hồ sơ đứng nguyên. Bỏ qua thì không kiểm, như trước khi có khóa.",
+            "title": "Expected Version"
+          },
           "note": {
             "anyOf": [
               {
@@ -810,6 +823,10 @@
             "format": "date-time",
             "title": "Updated At",
             "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
           }
         },
         "required": [
@@ -825,6 +842,7 @@
           "sla_paused",
           "sla_started",
           "process",
+          "version",
           "requester_id",
           "history",
           "allowed_transitions"
@@ -3166,7 +3184,7 @@
             }
           },
           "409": {
-            "description": "Với Idempotency-Key: một lần gọi cùng khóa đang chạy (`idempotency-request-in-progress`, kèm `Retry-After`) — thử lại sau. Điểm cuối còn có thể trả 409 vì lý do riêng của nó (ở bước chuyển: cạnh không đi được từ trạng thái hiện tại); phân biệt bằng `detail.code`."
+            "description": "Với Idempotency-Key: một lần gọi cùng khóa đang chạy (`idempotency-request-in-progress`, kèm `Retry-After`) — thử lại sau. Điểm cuối còn có thể trả 409 vì lý do riêng của nó (ở bước chuyển: cạnh không đi được từ trạng thái hiện tại `transition-not-allowed`, hay `expected_version` lệch phiên bản hồ sơ `case-version-conflict`); phân biệt bằng `detail.code`."
           },
           "422": {
             "content": {
@@ -3288,7 +3306,7 @@
     },
     "/core/v1/workflow/requests/{case_id}/transitions": {
       "post": {
-        "description": "Đi một bước trên hồ sơ trong phạm vi của người gọi — mọi cạnh mà vai và phạm vi của người gọi đi\nđược theo bảng `transitions`.\n\nNgoài phạm vi: 404. Trong phạm vi mà cạnh không có, sai vai hay vướng ràng buộc: lỗi của engine\n(409, 403, 422) — cùng mã như ở mọi cửa khác.\n\nTiêu đề `Idempotency-Key` tùy chọn: gọi lặp cùng khóa, cùng lệnh nhận lại phản hồi lần đầu, không\nđi bước lần hai. Dấu xong của khóa ghi trong cùng giao dịch với lần chuyển\nqua móc `truoc_commit` của `di_buoc`.",
+        "description": "Đi một bước trên hồ sơ trong phạm vi của người gọi — mọi cạnh mà vai và phạm vi của người gọi đi\nđược theo bảng `transitions`.\n\nNgoài phạm vi: 404. Trong phạm vi mà cạnh không có, sai vai hay vướng ràng buộc: lỗi của engine\n(409, 403, 422) — cùng mã như ở mọi cửa khác.\n\n`expected_version` tùy chọn là phiên bản hồ sơ (`version` của chi tiết) mà người gọi đang xem: hồ sơ\nđã sang phiên bản khác thì 409 `case-version-conflict` kèm `current_state` và `version` hiện tại, hồ sơ\nđứng nguyên, không dòng nhật ký nào — kể cả khi bước vẫn hợp lệ từ trạng thái mới. Không gửi thì không\nkiểm, như trước khi có khóa.\n\nTiêu đề `Idempotency-Key` tùy chọn: gọi lặp cùng khóa, cùng lệnh nhận lại phản hồi lần đầu, không\nđi bước lần hai. Dấu xong của khóa ghi trong cùng giao dịch với lần chuyển\nqua móc `truoc_commit` của `di_buoc`.",
         "operationId": "buoc_chuyen_trong_pham_vi_core_v1_workflow_requests__case_id__transitions_post",
         "parameters": [
           {
@@ -3345,7 +3363,7 @@
             }
           },
           "409": {
-            "description": "Với Idempotency-Key: một lần gọi cùng khóa đang chạy (`idempotency-request-in-progress`, kèm `Retry-After`) — thử lại sau. Điểm cuối còn có thể trả 409 vì lý do riêng của nó (ở bước chuyển: cạnh không đi được từ trạng thái hiện tại); phân biệt bằng `detail.code`."
+            "description": "Với Idempotency-Key: một lần gọi cùng khóa đang chạy (`idempotency-request-in-progress`, kèm `Retry-After`) — thử lại sau. Điểm cuối còn có thể trả 409 vì lý do riêng của nó (ở bước chuyển: cạnh không đi được từ trạng thái hiện tại `transition-not-allowed`, hay `expected_version` lệch phiên bản hồ sơ `case-version-conflict`); phân biệt bằng `detail.code`."
           },
           "422": {
             "content": {

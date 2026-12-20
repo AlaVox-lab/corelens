@@ -165,6 +165,7 @@ export function ThaoTacPhongBan({ d, ngan }: { d: DuLieuPhongBan; ngan?: { sauKh
     <BangThaoTac
       key={`${ho_so.id}-${ho_so.state.code}-${ho_so.updated_at}`}
       maHoSo={ho_so.id}
+      phienBan={ho_so.version}
       cacCanh={ho_so.allowed_transitions}
       // Giá trị hồ sơ đang có, cho cả bốn trường quyết định. Ô phòng ban ở
       // cạnh phân công lại vì thế hiện đúng phòng đang giữ hồ sơ.

@@ -279,6 +279,11 @@ export type ChinhSachTep = {
 };
 
 export type HoSoChiTiet = HoSoTomTat & {
+  /**
+   * Phiên bản hồ sơ (#425), tăng 1 ở mỗi lần hồ sơ đổi. Biểu mẫu đi bước gửi lại số này (`expected_version`):
+   * hồ sơ đã sang phiên bản khác từ lúc trang được dựng thì dịch vụ từ chối 409 thay vì cho đi trên trang cũ.
+   */
+  version: number;
   /** Trường riêng (#250): giá trị đang lưu và khai báo của loại hiện tại. */
   details?: Record<string, unknown>;
   detail_fields?: TruongRieng[];

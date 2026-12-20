@@ -208,6 +208,7 @@ export default async function ChiTietHoSo({
             <ThaoTacHoSo
               key={`${ho_so.state.code}-${ho_so.updated_at}`}
               maHoSo={ho_so.id}
+              phienBan={ho_so.version}
               cacCanh={ho_so.allowed_transitions}
               giaTriDau={{
                 title: ho_so.title,

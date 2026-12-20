@@ -40,6 +40,28 @@ class Settings(BaseSettings):
     # Bật chế độ gỡ lỗi của SQLAlchemy. Không bao giờ bật ở bản triển khai thật.
     database_echo: bool = False
 
+    # --- Số tiến trình và bể kết nối cơ sở dữ liệu, xem #602 -----------------------------
+    #
+    # Mặc định đúng bằng hành vi trước #602: một tiến trình `uvicorn`, bể kết nối mặc định của SQLAlchemy
+    # (5 thường trực, tràn thêm 10, chờ kết nối tối đa 30 giây). Không đặt biến nào thì không có gì đổi.
+    #
+    # Số tiến trình do `docker-entrypoint.sh` đọc (biến DXLAB_BACKEND_WORKERS, kiểm "số nguyên từ 1 trở lên"
+    # ngay đầu điểm vào) rồi truyền cho `uvicorn --workers`; trường ở đây để cấu hình đọc, kiểm và ghi tài liệu
+    # đủ bốn biến ở một chỗ. Migration và nạp dữ liệu khởi tạo vẫn chạy MỘT lần trước khi máy chủ lên.
+    backend_workers: int = Field(default=1, ge=1)
+
+    # Ba thông số của bể là của MỖI tiến trình: n tiến trình có thể mở tới n × (database_pool_size +
+    # database_max_overflow) kết nối PostgreSQL, chưa kể kết nối LISTEN của luồng thời gian thực
+    # (`realtime_max_streams` mỗi tiến trình) và các dịch vụ khác. Nếu `max_connections` của PostgreSQL (mặc
+    # định 100) bị vượt thì kết nối mới bị từ chối — công thức và số đo ở trang Cài đặt của tài liệu.
+    #
+    # `ge=1` và `ge=0`: SQLAlchemy hiểu `pool_size=0` hay `max_overflow<0` là KHÔNG GIỚI HẠN, thứ làm một dịch vụ
+    # quá tải ăn hết kết nối của cả cụm — cấu hình sai thì dừng khi nạp, không cho chạy.
+    database_pool_size: int = Field(default=5, ge=1)
+    database_max_overflow: int = Field(default=10, ge=0)
+    # Chờ kết nối rảnh trong bể chừng này giây; quá thì yêu cầu lỗi `QueuePool limit … connection timed out`
+    database_pool_timeout_seconds: float = Field(default=30.0, gt=0)
+
     # Thư mục dữ liệu khởi tạo (infra/seed/ gắn vào container), bộ nạp đọc lần đầu dựng cụm (#254)
     seed_dir: str = "/seed"
 
@@ -167,7 +189,7 @@ class Settings(BaseSettings):
     recommendation_max_tokens: int = 400
     # Số câu khuyến nghị tối đa mô hình được viết; câu sai số bị bỏ nên có thể hiện ít hơn
     recommendation_max_sentences: int = 4
-    # Bộ nhớ đệm theo khoảng ngày, phạm vi và chính kết quả khai phá: cùng dữ liệu thì không hỏi lại
+    # Bộ nhớ đệm theo khoảng ngày, phạm vi và những gì khuyến nghị dựa vào (`khoa_dem`): cùng số liệu thì không hỏi lại
     recommendation_cache_size: int = 64
     # Lần sinh hỏng (mô hình không tới được, quá hạn) nhớ chừng này giây rồi mới thử lại
     recommendation_retry_after_seconds: int = 120

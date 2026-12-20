@@ -14,9 +14,9 @@
 
 import { revalidatePath } from "next/cache";
 
-import { CHUA_CO_LOI, type KetQuaThaoTac } from "@/app/yeu-cau/ket-qua";
+import { CHUA_CO_LOI, type KetQuaThaoTac, loiThaoTac } from "@/app/yeu-cau/ket-qua";
 import { guiDichVu, type KetQua } from "@/lib/api";
-import { chuoi, docLoiNhan, gomThayDoi } from "@/lib/bieu-mau";
+import { chuoi, docLoiNhan, docPhienBan, gomThayDoi } from "@/lib/bieu-mau";
 import type { HoSoDieuPhoi, KetQuaHangLoat } from "@/lib/kieu";
 
 export async function chuyenTrangThaiDieuPhoi(
@@ -31,12 +31,20 @@ export async function chuyenTrangThaiDieuPhoi(
     return { loi: "Thiếu thông tin thao tác. Tải lại trang rồi thử lại." };
   }
 
+  // Phiên bản hồ sơ trang đã dựng (#425): hồ sơ đã đổi từ lúc đó thì dịch vụ từ chối 409 và khung lỗi mời tải
+  // lại. Thao tác hàng loạt bên dưới cố ý KHÔNG gửi — người dùng không xem từng hồ sơ của lô.
+  const phienBan = docPhienBan(duLieu);
   const ketQua = await guiDichVu<HoSoDieuPhoi>(
     `/coordination/requests/${maHoSo}/transitions`,
-    { to_state: den, note: lyDo || null, changes: gomThayDoi(duLieu) },
+    {
+      to_state: den,
+      note: lyDo || null,
+      changes: gomThayDoi(duLieu),
+      ...(phienBan ? { expected_version: phienBan } : {}),
+    },
   );
 
-  if (!ketQua.ok) return { loi: ketQua.thongDiep };
+  if (!ketQua.ok) return loiThaoTac(ketQua.ma, ketQua.thongDiep);
 
   revalidatePath("/dieu-phoi");
   revalidatePath(`/dieu-phoi/${maHoSo}`);

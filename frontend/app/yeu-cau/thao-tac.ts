@@ -20,9 +20,9 @@
 
 import { revalidatePath } from "next/cache";
 
-import { CHUA_CO_LOI, type KetQuaThaoTac } from "@/app/yeu-cau/ket-qua";
+import { CHUA_CO_LOI, type KetQuaThaoTac, loiThaoTac } from "@/app/yeu-cau/ket-qua";
 import { guiDichVu } from "@/lib/api";
-import { docJson, docLoiNhan, gomThayDoi } from "@/lib/bieu-mau";
+import { docJson, docLoiNhan, docPhienBan, gomThayDoi } from "@/lib/bieu-mau";
 import type { HoSoChiTiet } from "@/lib/kieu";
 
 function chuoiHoacRong(gia_tri: FormDataEntryValue | null): string {
@@ -95,6 +95,10 @@ export async function chuyenTrangThai(
   const diem = chuoiHoacRong(duLieu.get("feedback_score"));
   const nhanXet = diem ? lyDo : "";
 
+  // Phiên bản hồ sơ mà trang này đã dựng (#425), từ ô ẩn của biểu mẫu. Hồ sơ đã đổi từ lúc đó thì dịch vụ từ
+  // chối 409 — kể cả khi bước vẫn đi được — và khung lỗi mời tải lại. Không có ô thì không gửi, đi như trước.
+  const phienBan = docPhienBan(duLieu);
+
   // Ô `truong:*` chỉ có ở thao tác sửa nội dung (#127); các thao tác khác gửi `changes`
   // rỗng. Trường nào cạnh không cho đặt thì engine từ chối — không lọc lại ở đây.
   const ketQua = await guiDichVu<HoSoChiTiet>(
@@ -104,10 +108,11 @@ export async function chuyenTrangThai(
       note: lyDo || null,
       changes: gomThayDoi(duLieu),
       ...(diem ? { feedback: { score: Number(diem), comment: nhanXet || null } } : {}),
+      ...(phienBan ? { expected_version: phienBan } : {}),
     },
   );
 
-  if (!ketQua.ok) return { loi: ketQua.thongDiep };
+  if (!ketQua.ok) return loiThaoTac(ketQua.ma, ketQua.thongDiep);
 
   revalidatePath("/yeu-cau");
   revalidatePath(`/yeu-cau/${maHoSo}`);
