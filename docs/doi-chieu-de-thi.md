@@ -80,7 +80,7 @@ Yêu cầu "ít nhất một ứng dụng minh họa" đã đạt.
 |---|---|
 | Giấy phép OSI, ghi trong từng tệp mã, có toàn văn | Đạt — `LICENSES.md`, `scripts/kiem_header.py` chạy trong CI |
 | Mã nguồn truy cập tự do trên Internet | Đạt — kho công khai [`AlaVox-lab/corelens`](https://github.com/AlaVox-lab/corelens) trên GitHub |
-| Có bản phát hành theo phiên bản, định dạng mở | Đạt — 30 bản theo phiên bản ngữ nghĩa; bản mới nhất `v2.0.1` đính `corelens-2.0.1.tar.gz`, `SHA256SUMS` và báo cáo giấy phép; trang Tải về của trang tài liệu dẫn thẳng tới ba tệp đó |
+| Có bản phát hành theo phiên bản, định dạng mở | Đạt — 31 bản theo phiên bản ngữ nghĩa; bản mới nhất `v2.1.0` đính `corelens-2.1.0.tar.gz`, `SHA256SUMS`, báo cáo giấy phép và SBOM SPDX của bốn ảnh tự dựng; trang Tải về của trang tài liệu dẫn thẳng tới ba tệp đó |
 | Dựng được từ mã nguồn, có hướng dẫn | Đạt — README mục Chạy thử; đã kiểm dựng lại từ tệp phát hành (#368) |
 | Làm rõ thư viện, không sửa mã bên thứ ba | Đạt — `docs/dependencies.md`, `NOTICE` |
 | Có bug tracker, nhật ký thay đổi, README | Đạt |

@@ -116,7 +116,7 @@ nhiều bản container sau cổng API.
 |---|---|
 | Ngày đo | 20/12/2026, ba lượt liên tiếp theo giờ máy (UTC+7): A 21:52–22:03, B 22:04–22:15, C 22:25–22:35. Mỗi lượt dựng lại cụm từ cơ sở dữ liệu trống rồi nạp 600 hồ sơ mẫu. **Mỗi cấu hình chỉ đo một lượt** |
 | Cấu hình | **A**: một tiến trình (như ngày 18/12). **B**: hai tiến trình. **C**: bốn tiến trình. Số tiến trình đặt bằng `BACKEND_WORKERS` lúc dựng cụm; bể kết nối giữ mặc định (5 thường trực cộng 10 tràn, chờ 30 giây); `max_connections` của PostgreSQL là 100 |
-| Phiên bản | Corelens `2.0.1` kèm thay đổi của #602 (chưa phát hành). Cụm tám dịch vụ đã dựng; Superset chưa báo khỏe lúc kịch bản bắt đầu (cả ba lượt) nên CPU và RAM theo container chỉ lấy bảy dịch vụ còn lại |
+| Phiên bản | Corelens `2.1.0` (đo trên mã của bản này trước khi phát hành). Cụm tám dịch vụ đã dựng; Superset chưa báo khỏe lúc kịch bản bắt đầu (cả ba lượt) nên CPU và RAM theo container chỉ lấy bảy dịch vụ còn lại |
 | Máy | Như ngày 18/12: cùng máy, Docker Desktop 29.7.2 trên WSL2, 5,78 GiB bộ nhớ cho Docker |
 | Điều kiện của máy | **Không giống nhau giữa các lượt.** RAM khả dụng của Windows nhỏ nhất 454 MB (A), 451 MB (B) và 2.093 MB (C); ngay trước khi đo là 464, 914 và 2.343 MB. A và B chạy lúc máy gần cạn bộ nhớ, C thì không. Mỗi bậc ghi thêm số trang hoán đổi mỗi giây lớn nhất của Windows trong cửa sổ của bậc (mẫu 5 giây) |
 | Khác ngày 18/12 | Bậc 25, 50, 75, 100 người ảo (thêm 75, bỏ 10); chạy hết cả bốn bậc kể cả khi vượt ngưỡng, để cả ba cấu hình có đủ bốn bậc. Hàng đợi điều phối lúc đầu có 11 hồ sơ và phình hơn trước bậc 100 (581, 677 và 643 hồ sơ ở đầu bậc, so với 390 ngày 18/12), nên **bậc 100 của hai đợt không so với nhau được** |
@@ -311,14 +311,14 @@ Dành cho người chỉ muốn dựng và dùng thử. Không cần Git.
 1. Mở trang [Releases](https://github.com/AlaVox-lab/corelens/releases), chọn bản mang nhãn
    **Latest**, tải tệp **Source code (tar.gz)**
 2. Bật Docker Desktop và chờ tới khi nó báo đang chạy
-3. Mở terminal ở thư mục chứa tệp vừa tải và chạy bốn lệnh dưới. Thay `2.0.1` bằng phiên bản đã
+3. Mở terminal ở thư mục chứa tệp vừa tải và chạy bốn lệnh dưới. Thay `2.1.0` bằng phiên bản đã
    tải — tệp nén giải ra thư mục `corelens-<phiên bản>`, không phải `corelens`
 
 Windows — PowerShell (Windows 10 và 11 có sẵn lệnh `tar`):
 
 ```powershell
-tar -xzf corelens-2.0.1.tar.gz
-cd corelens-2.0.1\infra
+tar -xzf corelens-2.1.0.tar.gz
+cd corelens-2.1.0\infra
 Copy-Item .env.example .env
 docker compose --env-file .env up -d --build
 ```
@@ -326,8 +326,8 @@ docker compose --env-file .env up -d --build
 Linux và macOS:
 
 ```bash
-tar -xzf corelens-2.0.1.tar.gz
-cd corelens-2.0.1/infra
+tar -xzf corelens-2.1.0.tar.gz
+cd corelens-2.1.0/infra
 cp .env.example .env
 docker compose --env-file .env up -d --build
 ```

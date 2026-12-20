@@ -14,6 +14,7 @@ lịch sử commit.
 
 | Bản | Nội dung chính |
 |---|---|
+| `v2.1.0` | Khóa lạc quan theo phiên bản hồ sơ: bấm trên trang đã cũ thì được mời tải lại thay vì đi bước dựa trên thông tin cũ; cấu hình được số tiến trình và bể kết nối của dịch vụ ứng dụng; số đo sức chứa trên trang Cài đặt; CI quét lỗ hổng và sinh SBOM cho bốn ảnh tự dựng; khuyến nghị cải tiến không còn sinh lại mãi khi có hồ sơ đang mở |
 | `v2.0.1` | Trang giới thiệu là trang đầu của trang tài liệu, thêm trang Tải về đọc bản mới nhất; mọi trang tài liệu có ba lối Hướng dẫn · Tài liệu · Tải về, chung một lựa chọn sáng tối; chép bộ quy tắc giữ cả điều kiện trên cạnh; phép kiểm HTTPS của đăng nhập bám theo cấu hình thay vì sửa mã; sửa liên kết đỏ ở kho tri thức và vài lỗi hiển thị; câu kết luận Quy trình thực tế gọi rõ hồ sơ chưa chuyển về phòng nào; README nêu đủ dịch vụ tùy chọn |
 | `v2.0.0` | Trang hồ sơ đưa khung thao tác lên đầu cột chính, ngăn xem nhanh thành bản tóm tắt, trang người gửi hai cột; câu chữ và tên vai dễ hiểu hơn; dạng bảng Kanban cho hàng đợi điều phối, chuyển qua lại giữ nguyên bộ lọc; màn Hệ thống hai cột, chế độ tối tách rõ các tầng nền; sơ đồ kiến trúc trong README |
 | `v1.8.1` | Logo Corelens ở cổng, trang tài liệu và màn đăng nhập; số phiên bản đọc từ một nguồn; biểu mẫu gửi không cho qua bước 2 khi thiếu trường bắt buộc; gợi ý hồ sơ tương tự gộp trùng, có ô *Cách giải quyết* mà người xử lý ghi khi hoàn thành; trang hồ sơ đã đóng nói đúng; nút chính theo bước chính trong dữ liệu; khuyến nghị cải tiến nhắc đúng vai và luôn có câu cho điểm nghẽn lớn |
