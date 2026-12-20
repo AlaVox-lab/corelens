@@ -48,6 +48,7 @@ from app.rules.truong_rieng import kiem_chi_tiet
 from app.workflow.context import Actor, LamThay, TransitionContext
 from app.workflow.errors import (
     CaseNotFound,
+    CaseVersionConflict,
     FieldNotPermitted,
     InvalidFieldValue,
     NoteRequired,
@@ -512,6 +513,7 @@ def perform_transition(
     changes: dict | None = None,
     assignee_label: str | None = None,
     record_suggestion: bool = True,
+    expected_version: int | None = None,
 ) -> Request:
     """Đổi trạng thái một hồ sơ. Đây là cánh cửa duy nhất.
 
@@ -525,6 +527,14 @@ def perform_transition(
 
     Toàn bộ nằm trong giao dịch của phiên đang mở, nên hoặc nhật ký và trạng thái
     cùng thay đổi, hoặc cả hai cùng không. Không có khe nào để nhật ký thủng.
+
+    `expected_version` (#425) là khóa lạc quan, tùy chọn: phiên bản hồ sơ mà người gọi đang xem. Có giá
+    trị mà khác `version` hiện tại — đọc SAU khi khóa dòng, nên không ai chen vào giữa — thì ném
+    `CaseVersionConflict` TRƯỚC bước 1, để người dùng nhận lỗi đúng nguyên nhân thay vì lỗi cạnh hay ràng
+    buộc của một trang đã cũ; hồ sơ đứng nguyên, không dòng nhật ký nào. `None` là không kiểm, y như trước
+    khi có khóa: tích hợp cũ, bộ quét nền và thao tác hàng loạt đều không gửi. Như `current_state`, phiên
+    bản được đọc từ bản hồ sơ vừa khóa — điểm cuối người dùng không nạp hồ sơ vào phiên trước khi gọi vào đây.
+    Phiên bản tăng đúng 1 ở bước 5 của MỌI lần chuyển thành công — đây là chỗ duy nhất tăng nó.
 
     Hàm **không tự commit**: phía gọi quyết định ranh giới giao dịch. Nhờ vậy một
     yêu cầu HTTP gói được nhiều thao tác, và bộ kiểm thử hoàn tác sạch sau mỗi bài.
@@ -544,6 +554,17 @@ def perform_transition(
     ho_so = session.get(Request, case_id, with_for_update=True)
     if ho_so is None:
         raise CaseNotFound(f"Không tìm thấy hồ sơ mang định danh {case_id}.")
+
+    # Khóa lạc quan (#425): khóa dòng ở trên chỉ chặn hai lần chuyển chen nhau, không chặn người quyết định
+    # trên trang cũ — bước của họ vẫn hợp lệ từ trạng thái hiện tại. So phiên bản ở đây, SAU khi khóa và
+    # TRƯỚC khi tra cạnh: hồ sơ đã đổi thì lỗi cạnh, lỗi quyền hay lỗi ràng buộc bên dưới đều là chuyện của
+    # trang cũ, và lý do thật là "tải lại để xem bản mới nhất".
+    if expected_version is not None and expected_version != ho_so.version:
+        raise CaseVersionConflict(
+            "Hồ sơ vừa được người khác cập nhật — tải lại trang để xem bản mới nhất.",
+            current_state=ho_so.current_state,
+            version=ho_so.version,
+        )
 
     # --- Bước 1: tra bảng quy tắc -----------------------------------------
     # Một cặp trạng thái có thể có cả cạnh người lẫn cạnh hệ thống (#142) — chọn theo loại
@@ -653,6 +674,15 @@ def perform_transition(
     # bao giờ kể hai người khác nhau.
     if "assignee_id" in thay_doi:
         ho_so.assignee_label = assignee_label if thay_doi["assignee_id"] else None
+
+    # Phiên bản hồ sơ (#425): mọi lần chuyển thành công đều đổi hồ sơ — trạng thái, trường quyết định, nội
+    # dung hay chỉ mốc đồng hồ của cạnh tự trỏ — nên mọi lần đều tăng, và đây là chỗ DUY NHẤT tăng.
+    #
+    # Biểu thức SQL chứ không phải `+= 1` của Python: cơ sở dữ liệu cộng vào giá trị của dòng ĐÃ KHÓA, nên một
+    # bản hồ sơ nạp vào phiên từ trước (bộ quét nạp cả danh sách rồi mới xử lý từng hồ sơ) mà giữa chừng người
+    # khác đã đổi ở giao dịch khác thì cũng không làm mất một lần tăng — hai trạng thái khác nhau không bao giờ
+    # mang cùng một số, và đó là điều khóa lạc quan dựa vào.
+    ho_so.version = Request.version + 1
 
     # Chốt đoạn đồng hồ SLA đang mở rồi mở đoạn mới. Phải gọi TRƯỚC khi đổi
     # `current_state`, vì hàm cần biết hồ sơ đang rời khỏi trạng thái nào.

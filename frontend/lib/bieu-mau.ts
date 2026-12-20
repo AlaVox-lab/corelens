@@ -17,6 +17,19 @@ export function chuoi(gia_tri: FormDataEntryValue | null): string {
   return typeof gia_tri === "string" ? gia_tri.trim() : "";
 }
 
+/** Tên ô ẩn mang phiên bản hồ sơ mà trang đã dựng (#425). */
+export const O_PHIEN_BAN = "expected_version";
+
+/**
+ * Phiên bản hồ sơ của trang đang xem, đọc từ ô ẩn `expected_version` của biểu mẫu đi bước (#425). Dịch vụ từ chối
+ * lệnh nếu hồ sơ đã sang phiên bản khác. Ô thiếu hay không phải số nguyên dương thì trả `null` — không gửi gì,
+ * lệnh đi như trước khi có khóa (dịch vụ coi là không kiểm).
+ */
+export function docPhienBan(duLieu: FormData): number | null {
+  const v = chuoi(duLieu.get(O_PHIEN_BAN));
+  return /^[1-9]\d{0,8}$/.test(v) ? Number(v) : null;
+}
+
 /**
  * Gom các ô `truong:*` thành `changes`. Ô CHỌN để trống thì BỎ QUA; ô CHỮ để trống thì
  * gửi `null`.

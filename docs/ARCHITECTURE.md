@@ -229,6 +229,12 @@ tuyến với cổng người dùng (FastAPI không chép tuyến khi gắn rout
 yêu cầu — đường cũ bỏ qua tiêu đề — và tiêu đề khai vào đặc tả bằng cách thay `app.openapi`, chỉ trên hai thao
 tác dưới `/core/v1`.
 
+**Khóa lạc quan `expected_version` (#425).** Chi tiết hồ sơ của lõi trả thêm `version`; lệnh đi bước
+(`POST …/requests/{case_id}/transitions`) nhận thêm `expected_version` tùy chọn, và lệch phiên bản thì 409
+`case-version-conflict` kèm `current_state` và `version` hiện tại. Chỉ thêm — trường mới trong phản hồi, tham số
+mới tùy chọn trong yêu cầu — nên người tích hợp không gửi `expected_version` chạy như trước. Cơ chế và lý do khóa
+dòng chưa đủ ở mục 6.1.
+
 Thêm điểm cuối cho lõi: khai
 trong router đã gắn ở cả hai nơi, thêm một dòng vào bảng trên và vào `ANH_XA` của
 `backend/tests/test_loi_api.py` — bài kiểm so khít tập đường `/core/v1` trong OpenAPI với bảng đó, nên điểm
@@ -1091,7 +1097,7 @@ thái đầu, một ở `perform_transition` đặt trạng thái đích. Dòng 
 khác là một lần chuyển không có bản ghi nhật ký. Bộ lọc cuối bỏ dòng chú thích: chú thích
 đầu `escalation.py` nhắc đúng phép gán bị cấm để giải thích vì sao bộ quét không làm vậy.
 
-Hai chi tiết cài đặt giữ cho bảo đảm này không rò rỉ:
+Ba chi tiết cài đặt giữ cho bảo đảm này không rò rỉ:
 
 - **Khóa dòng hồ sơ** bằng `SELECT ... FOR UPDATE` ngay đầu hàm. Không có nó, hai yêu
   cầu đồng thời cùng đọc trạng thái cũ rồi cùng ghi nhật ký
@@ -1099,6 +1105,34 @@ Hai chi tiết cài đặt giữ cho bảo đảm này không rò rỉ:
   định và, từ #127, hai trường nội dung; `current_state` và mọi trường `suggested_*` đều
   nằm ngoài. Nhờ vậy không ai
   dùng lần chuyển trạng thái làm cửa sau để sửa trường bất kỳ
+- **Phiên bản hồ sơ — khóa lạc quan** (#425). Khóa dòng chặn hai lần chuyển chen nhau, nhưng chưa chặn một
+  người quyết định trên **trang đã cũ**: người xử lý mở hồ sơ, đồng nghiệp hỏi bổ sung thông tin, người gửi trả lời
+  và hồ sơ quay lại *Đang xử lý*, rồi người xử lý bấm *Hoàn thành* — bước vẫn hợp lệ từ trạng thái hiện tại nên
+  khóa dòng cho qua, dù họ chưa đọc thông tin mới. Tương tự ở cạnh tự trỏ: người gửi sửa nội dung ở *Đã gửi* lúc
+  điều phối viên đang phân loại theo nội dung cũ. Cột `requests.version` (bản sửa `0043`; hồ sơ cũ mang 1) tăng
+  **đúng 1 ở bước 5 của mọi lần `perform_transition` thành công** — người bấm, thao tác hàng loạt, bộ quét leo
+  thang, tự trả về, tự đóng, cạnh tự trỏ — và **chỉ ở đó**; lần bị từ chối không tăng. Tăng bằng biểu thức SQL
+  (`version = version + 1`) trên dòng đã khóa, không bằng bản sao đã nạp trong phiên, nên bộ quét nạp sẵn cả
+  danh sách hồ sơ cũng không làm mất một lần tăng. Không tăng khi tầng `I` ghi
+  `suggested_*` (UPDATE riêng ngoài cửa này: gợi ý mới không làm cũ trang mà người dùng đang quyết định), cũng như
+  khi gửi lời nhắn, đính kèm tệp, chấm điểm — các bảng đó không ghi vào `requests`. Bài
+  `backend/tests/test_phien_ban_ho_so.py` canh điều đó bằng mã nguồn: chỉ `engine.py` gán `.version`, và chỉ hai
+  tệp của tầng `I` được `update(Request)`; thêm một chỗ ghi `requests` thứ ba thì bài đỏ và người sửa phải quyết.
+
+  Lệnh đi bước của cả bốn cửa một hồ sơ — cổng người gửi, `/core/v1/workflow`, buồng lái điều phối, buồng lái
+  phòng ban — nhận `expected_version` **tùy chọn**: phiên bản mà người gọi đang xem (trường `version` của chi tiết
+  hồ sơ). Engine so nó **ngay sau khi khóa dòng và TRƯỚC bước 1**, để người dùng nhận lỗi đúng nguyên nhân là
+  trang cũ chứ không phải lỗi cạnh hay quyền của một trang cũ. Lệch thì ném `CaseVersionConflict`
+  (`app/workflow/errors.py`) → HTTP **409** mã `case-version-conflict`, thân `{code, message, current_state,
+  version}` theo khuôn lỗi chung kèm trạng thái và phiên bản hiện tại; hồ sơ đứng nguyên và **không có dòng nhật
+  ký nào**, vì không lần chuyển nào xảy ra. Không gửi `expected_version` (mặc định `None`) thì không kiểm: tích
+  hợp cũ qua `/core/v1`, bộ quét nền và thao tác hàng loạt — người dùng không xem từng hồ sơ của lô — chạy y như
+  trước. Phiên bản chỉ so bằng nhau, không so lớn nhỏ. Dấu băm lệnh của `Idempotency-Key` bỏ `expected_version`
+  khi nó trống (`bam_lenh`), nên khóa còn sống qua lần nâng cấp vẫn nhận ra lệnh cũ gửi lại. Cổng người dùng
+  giữ phiên bản lúc dựng trang trong một ô ẩn của biểu mẫu đi bước (`phienBan` của `ThaoTacHoSo` và
+  `BangThaoTac`) và gửi nó kèm; nhận 409 thì khung lỗi `role="alert"` sẵn có hiện câu của dịch vụ kèm nút "Tải
+  lại trang". Cập nhật trực tiếp (SSE) thường làm mới trang trước khi người dùng kịp bấm; khóa lạc quan là chỗ chặn
+  cuối khi tín hiệu tới chậm hay luồng đứt.
 
 **Thao tác hàng loạt là vòng lặp trên cửa này, không phải đường vòng (#440).** Điều phối viên chọn
 nhiều hồ sơ trên hàng đợi rồi đi một bước cho cả lô (`POST /coordination/bulk-transitions`). Điểm cuối
@@ -1109,8 +1143,10 @@ chặn thì hoàn tác riêng nó, đứng nguyên, vào kết quả kèm mã v�
 đi tiếp. Bước nào làm được hàng loạt là cấu hình (`DXLAB_BULK_ACTIVITIES`, mã hoạt động của bộ quy tắc);
 trạng thái nguồn, nhãn, ô cần nhập tra từ `transitions` và ràng buộc trên cạnh — ô bắt buộc theo cờ
 `required` của ràng buộc (`truong_bat_buoc`), ô còn lại để trống là giữ giá trị của từng hồ sơ. Chỉ khác
-một chỗ: lần chuyển hàng loạt không ghi dấu giữ hay ghi đè gợi ý (`record_suggestion=False`), vì không ai
-xem thẻ gợi ý của từng hồ sơ — đếm vào thì tỷ lệ ghi đè mất nghĩa. Không có lối "nhận gợi ý cho cả lô".
+hai chỗ: lần chuyển hàng loạt không ghi dấu giữ hay ghi đè gợi ý (`record_suggestion=False`), vì không ai
+xem thẻ gợi ý của từng hồ sơ — đếm vào thì tỷ lệ ghi đè mất nghĩa; và không gửi `expected_version` (khóa lạc
+quan #425), vì người dùng không xem từng hồ sơ của lô — mỗi hồ sơ vẫn tăng phiên bản đúng 1 như mọi lần chuyển.
+Không có lối "nhận gợi ý cho cả lô".
 Lô lớn nhất là `DXLAB_BULK_MAX_CASES`; API lõi `/core/v1` không có điểm cuối này.
 
 Bảo đảm này còn được kiểm bằng **kiểm thử dựa trên tính chất** (#441):

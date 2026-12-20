@@ -364,6 +364,9 @@ class HoSoChiTietRa(HoSoTomTatRa):
     # những bước có cạnh mang cờ `accepts_attachments`
     attachments: list[TepDinhKemRa] = Field(default_factory=list)
     can_attach: bool = False
+    # Phiên bản hồ sơ (#425): tăng 1 ở mỗi lần hồ sơ đổi. Gửi lại làm `expected_version` khi đi bước — hồ sơ đã
+    # đổi từ lúc xem thì bước bị từ chối 409 `case-version-conflict` thay vì đi trên một trang đã cũ
+    version: int
     requester_id: str
     assignee_id: str | None = None
     history: list[SuKienRa]
@@ -416,6 +419,14 @@ class TaoHoSoVao(BaseModel):
     similar_session_id: uuid.UUID | None = None
 
 
+# Mô tả của `expected_version` ở ba thân lệnh đi bước (#425) — một chữ cho cả ba nơi và cho đặc tả OpenAPI
+MO_TA_PHIEN_BAN_MONG_DOI = (
+    "Phiên bản hồ sơ (`version` của chi tiết hồ sơ) mà người gọi đang xem — tùy chọn. Có giá trị mà hồ sơ đã "
+    "sang phiên bản khác thì bước bị từ chối bằng 409 `case-version-conflict` kèm `current_state` và `version` "
+    "hiện tại, hồ sơ đứng nguyên. Bỏ qua thì không kiểm, như trước khi có khóa."
+)
+
+
 class ChuyenTrangThaiVao(BaseModel):
     """Yêu cầu chuyển trạng thái từ cổng người dùng.
 
@@ -433,6 +444,7 @@ class ChuyenTrangThaiVao(BaseModel):
     changes: dict[str, str | None] = Field(default_factory=dict)
     # Mức hài lòng (#433), tùy chọn: chỉ nhận ở cạnh mang cờ `transitions.collects_feedback`
     feedback: DanhGiaVao | None = None
+    expected_version: int | None = Field(default=None, ge=1, description=MO_TA_PHIEN_BAN_MONG_DOI)
 
 
 class DanhGiaVao(BaseModel):
@@ -464,6 +476,7 @@ class BuocChuyenLoiVao(BaseModel):
     to_state: str
     note: str | None = Field(default=None, max_length=2000)
     changes: dict[str, Any] = Field(default_factory=dict)
+    expected_version: int | None = Field(default=None, ge=1, description=MO_TA_PHIEN_BAN_MONG_DOI)
 
 
 class GuiLoiNhanVao(BaseModel):
@@ -587,6 +600,7 @@ class ChuyenTrangThaiCoTruongVao(BaseModel):
     to_state: str
     note: str | None = Field(default=None, max_length=2000)
     changes: dict[str, str | None] = Field(default_factory=dict)
+    expected_version: int | None = Field(default=None, ge=1, description=MO_TA_PHIEN_BAN_MONG_DOI)
 
 
 # ---------------------------------------------------------------------------

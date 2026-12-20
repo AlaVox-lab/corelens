@@ -112,3 +112,24 @@ class CaseNotFound(TransitionError):
     """Không có hồ sơ nào mang định danh đó."""
 
     code = "case-not-found"
+
+
+class CaseVersionConflict(TransitionError):
+    """Người gọi quyết định trên một bản hồ sơ đã cũ (#425, khóa lạc quan).
+
+    Lệnh đi bước gửi kèm `expected_version` — phiên bản hồ sơ mà người dùng đang xem — và phiên bản
+    hiện tại, đọc sau khi khóa dòng, đã khác. Hồ sơ đã đổi từ lúc họ mở trang, kể cả khi bước họ bấm
+    vẫn hợp lệ từ trạng thái hiện tại: họ chưa thấy thứ vừa đổi nên chưa nên quyết định.
+
+    Lỗi mang trạng thái và phiên bản hiện tại để phía gọi tải lại hay thử lại có chủ đích. Dịch sang
+    HTTP 409 cùng nhóm với `TransitionNotAllowed` — cả hai đều là "hồ sơ không còn như lúc bạn xem" —
+    nhưng mã riêng, để giao diện phân biệt "bước không còn đi được" với "bước đi được, trang đã cũ".
+    Hồ sơ không đổi và không có dòng nhật ký nào: không có lần chuyển nào xảy ra.
+    """
+
+    code = "case-version-conflict"
+
+    def __init__(self, message: str, *, current_state: str, version: int) -> None:
+        super().__init__(message)
+        self.current_state = current_state
+        self.version = version

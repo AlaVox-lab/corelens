@@ -890,6 +890,21 @@ textarea.o-nhap {
   margin: 0 20px 20px;
 }
 
+/* "Tải lại trang" trong khung lỗi của biểu mẫu đi bước (#425): cùng màu chữ với khung lỗi, nên đủ tương phản trên
+   nền cảnh báo ở cả hai chế độ sáng và tối */
+.nut-tai-lai {
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 /* "Hồ sơ sẽ chuyển sang …" — dòng đầu khung nhập, thay cho tên thao tác lặp lại (#561) */
 .khung-dich {
   margin: 0;

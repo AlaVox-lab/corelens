@@ -35,9 +35,10 @@ import { type ReactNode, useActionState, useEffect, useId, useRef, useState } fr
 import { CHUA_CO_LOI, type KetQuaThaoTac } from "@/app/yeu-cau/ket-qua";
 import { CanhBaoKetThuc } from "@/components/canh-bao-ket-thuc";
 import { NhanTrangThai } from "@/components/nhan-trang-thai";
+import { NutTaiLai } from "@/components/nut-tai-lai";
 import { CanCuTuongTu } from "@/components/can-cu-tuong-tu";
 import { TheGoiY } from "@/components/the-goi-y";
-import { TIEN_TO_TRUONG } from "@/lib/bieu-mau";
+import { O_PHIEN_BAN, TIEN_TO_TRUONG } from "@/lib/bieu-mau";
 import { useAnCham } from "@/lib/chuyen-dong";
 import { nhanNutXacNhan } from "@/lib/dinh-dang";
 import type { CanhDiDuoc, GoiY, LoaiYeuCau, NhanCoMa } from "@/lib/kieu";
@@ -48,6 +49,12 @@ export type NguonLuaChon = NhanCoMa[] | { loi: string };
 
 type Props = {
   maHoSo: number;
+  /**
+   * Phiên bản hồ sơ lúc trang được dựng (#425), gửi kèm lệnh đi bước qua ô ẩn. Hồ sơ đã đổi từ lúc đó — đồng
+   * nghiệp vừa hỏi bổ sung, người gửi vừa trả lời — thì dịch vụ từ chối 409 và khung lỗi mời tải lại, kể cả khi
+   * bước vẫn đi được: người bấm chưa đọc thứ vừa đổi.
+   */
+  phienBan: number;
   cacCanh: CanhDiDuoc[];
   /** Giá trị điền sẵn cho từng trường: giá trị hồ sơ đang có, hoặc gợi ý. */
   giaTriDau: Record<string, string>;
@@ -244,6 +251,7 @@ function OChon({
 
 export function BangThaoTac({
   maHoSo,
+  phienBan,
   cacCanh,
   giaTriDau,
   goiY,
@@ -417,6 +425,7 @@ export function BangThaoTac({
   return (
     <form id="thao-tac" ref={bieuMau} action={thucHien} className={ngan ? "bang-thao-tac-ngan" : "bang-thao-tac"}>
       <input type="hidden" name="case_id" value={maHoSo} />
+      <input type="hidden" name={O_PHIEN_BAN} value={phienBan} />
 
       {ngan ? (
         // Ngăn xem nhanh (#233): chưa mở thao tác nào thì bước chính là nút chính chiếm trọn hàng, còn lại vào menu
@@ -510,6 +519,7 @@ export function BangThaoTac({
       {ketQua.loi && (
         <p role="alert" className="thao-tac-loi">
           {ketQua.loi}
+          {ketQua.canTaiLai && <NutTaiLai />}
         </p>
       )}
 
