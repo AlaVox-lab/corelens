@@ -496,6 +496,7 @@ def chuyen_trang_thai(
             note=du_lieu.note,
             changes=du_lieu.changes,
             assignee_label=ten_nguoi_duoc_giao,
+            expected_version=du_lieu.expected_version,
         )
     except TransitionError as loi:
         session.rollback()

@@ -126,6 +126,7 @@ export function ThaoTacDieuPhoi({ d, ngan }: { d: DuLieuDieuPhoi; ngan?: { sauKh
     <BangThaoTac
       key={`${ho_so.id}-${ho_so.state.code}-${ho_so.updated_at}`}
       maHoSo={ho_so.id}
+      phienBan={ho_so.version}
       cacCanh={ho_so.allowed_transitions}
       giaTriDau={giaTriDau}
       goiY={{

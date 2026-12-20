@@ -37,9 +37,10 @@ import { useActionState, useState } from "react";
 
 import { OTruong, type NguonLuaChon } from "@/components/bang-thao-tac";
 import { CanhBaoKetThuc } from "@/components/canh-bao-ket-thuc";
+import { NutTaiLai } from "@/components/nut-tai-lai";
 import { OChamDiem } from "@/components/o-cham-diem";
 import { OTruongRieng } from "@/components/o-truong-rieng";
-import { TIEN_TO_TRUONG } from "@/lib/bieu-mau";
+import { O_PHIEN_BAN, TIEN_TO_TRUONG } from "@/lib/bieu-mau";
 import { useAnCham } from "@/lib/chuyen-dong";
 import { nhanNutXacNhan } from "@/lib/dinh-dang";
 import type { CanhDiDuoc, LoaiYeuCau } from "@/lib/kieu";
@@ -75,6 +76,7 @@ function canHoiLai(canh: CanhDiDuoc): boolean {
 
 export function ThaoTacHoSo({
   maHoSo,
+  phienBan,
   cacCanh,
   giaTriDau = {},
   danhMuc = {},
@@ -82,6 +84,11 @@ export function ThaoTacHoSo({
   nhanXetToiDa = 1000,
 }: {
   maHoSo: number;
+  /**
+   * Phiên bản hồ sơ lúc trang được dựng (#425), gửi kèm lệnh đi bước qua ô ẩn. Hồ sơ đã đổi từ lúc đó thì dịch
+   * vụ từ chối 409 và khung lỗi mời tải lại — kể cả khi bước vẫn đi được.
+   */
+  phienBan: number;
   /** Trần độ dài nhận xét khi chấm mức hài lòng (#433), dịch vụ trả kèm chi tiết hồ sơ. */
   nhanXetToiDa?: number;
   cacCanh: CanhDiDuoc[];
@@ -134,6 +141,7 @@ export function ThaoTacHoSo({
   return (
     <form action={thucHien}>
       <input type="hidden" name="case_id" value={maHoSo} />
+      <input type="hidden" name={O_PHIEN_BAN} value={phienBan} />
 
       <div
         style={{
@@ -317,6 +325,7 @@ export function ThaoTacHoSo({
           }}
         >
           {ketQua.loi}
+          {ketQua.canTaiLai && <NutTaiLai />}
         </p>
       )}
     </form>

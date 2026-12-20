@@ -58,6 +58,13 @@ class Request(Base):
     rule_set_id: Mapped[int] = mapped_column(SmallInteger, ForeignKey("rule_sets.id"))
     current_state: Mapped[str] = mapped_column(Text)
 
+    # Phiên bản hồ sơ — khóa lạc quan (#425). Bắt đầu từ 1 và tăng đúng 1 ở mỗi lần `perform_transition` thành
+    # công, là chỗ DUY NHẤT tăng nó. Người dùng đọc hồ sơ kèm số này và gửi lại khi đi bước (`expected_version`):
+    # số đã khác nghĩa là trang họ quyết định trên đó đã cũ, dù bước vẫn hợp lệ từ trạng thái hiện tại, nên lần
+    # chuyển bị từ chối 409. Tầng I ghi trường `suggested_*` thì KHÔNG tăng — gợi ý mới không làm cũ trang mà
+    # người dùng đang quyết định. Lời nhắn, tệp đính kèm, điểm hài lòng không ghi vào `requests` nên cũng không.
+    version: Mapped[int] = mapped_column(Integer, default=1)
+
     title: Mapped[str] = mapped_column(Text)
     description: Mapped[str | None] = mapped_column(Text, default=None)
 

@@ -210,6 +210,11 @@ def buoc_chuyen_trong_pham_vi(
     Ngoài phạm vi: 404. Trong phạm vi mà cạnh không có, sai vai hay vướng ràng buộc: lỗi của engine
     (409, 403, 422) — cùng mã như ở mọi cửa khác.
 
+    `expected_version` tùy chọn (#425) là phiên bản hồ sơ (`version` của chi tiết) mà người gọi đang xem: hồ sơ
+    đã sang phiên bản khác thì 409 `case-version-conflict` kèm `current_state` và `version` hiện tại, hồ sơ
+    đứng nguyên, không dòng nhật ký nào — kể cả khi bước vẫn hợp lệ từ trạng thái mới. Không gửi thì không
+    kiểm, như trước khi có khóa.
+
     Tiêu đề `Idempotency-Key` tùy chọn (#426): gọi lặp cùng khóa, cùng lệnh nhận lại phản hồi lần đầu, không
     đi bước lần hai (app/workflow/khoa_trung_lap.py). Dấu xong của khóa ghi trong cùng giao dịch với lần chuyển
     qua móc `truoc_commit` của `di_buoc`.
@@ -220,6 +225,7 @@ def buoc_chuyen_trong_pham_vi(
             session, danh_ba, tac_vu_nen, actor, case_id,
             to_state=du_lieu.to_state, note=du_lieu.note, changes=du_lieu.changes,
             truoc_commit=(lambda h: danh_dau(h.id)),
+            expected_version=du_lieu.expected_version,
         )
         return _dung_chi_tiet(session, ho_so, actor)
 

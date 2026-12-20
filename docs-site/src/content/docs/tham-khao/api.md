@@ -50,7 +50,7 @@ hành yêu cầu nội bộ — và có thể đổi theo giao diện của nó.
 
 | Nhóm | Điểm cuối |
 |---|---|
-| Luồng công việc | `GET /core/v1/workflow/processes` — danh mục quy trình · `GET /core/v1/workflow/request-types`, `/states` (`?process=`), `/priorities`, `/departments` — danh mục cấu hình · `POST /core/v1/workflow/requests` — tạo hồ sơ, loại yêu cầu quyết định quy trình · `GET /core/v1/workflow/requests` (`?process=`, `needs_action=true`), `/requests/{case_id}` — danh sách, chi tiết kèm **bước đi được** (`allowed_transitions`) và **lịch sử** (`history`) · `GET /core/v1/workflow/requests/{case_id}/transition-options` — mọi bước kèm **lý do chưa đi được** (chỉ có ở lõi) · `POST /core/v1/workflow/requests/{case_id}/transitions` — đi một bước |
+| Luồng công việc | `GET /core/v1/workflow/processes` — danh mục quy trình · `GET /core/v1/workflow/request-types`, `/states` (`?process=`), `/priorities`, `/departments` — danh mục cấu hình · `POST /core/v1/workflow/requests` — tạo hồ sơ, loại yêu cầu quyết định quy trình · `GET /core/v1/workflow/requests` (`?process=`, `needs_action=true`), `/requests/{case_id}` — danh sách, chi tiết kèm **bước đi được** (`allowed_transitions`), **lịch sử** (`history`) và **phiên bản hồ sơ** (`version`) · `GET /core/v1/workflow/requests/{case_id}/transition-options` — mọi bước kèm **lý do chưa đi được** (chỉ có ở lõi) · `POST /core/v1/workflow/requests/{case_id}/transitions` — đi một bước, kèm `expected_version` tùy chọn |
 | Tệp | `GET /core/v1/files/policy` · `POST /core/v1/files/requests/{case_id}/attachments` · `GET /core/v1/files/{attachment_id}` |
 | Nhật ký sự kiện | `GET /core/v1/events?format=csv\|json\|xes&from=…&to=…&process=…` — chỉ quản trị viên; mỗi dòng mang `process_code`; `xes` mở thẳng bằng công cụ khai phá quy trình (ProM, Disco, PM4Py) |
 | Lưu trữ lạnh | `GET /core/v1/archive` — các bản lưu theo tháng · `GET /core/v1/archive/{YYYY-MM}` — bản kê (`manifest`, số dòng, SHA-256) và liên kết tải · `GET /core/v1/archive/{YYYY-MM}/files/{tệp}` — tải một tệp; chỉ quản trị viên, chỉ có ở lõi |
@@ -195,6 +195,47 @@ Khóa tính **theo người gọi**: hai tài khoản dùng trùng chuỗi khôn
 việc. Xem [Cấu hình](../../cai-dat/cau-hinh/). Đường của cổng người dùng (không có `/core/v1`) bỏ qua tiêu đề
 này.
 
+### Không đi bước trên bản hồ sơ đã cũ: `version` và `expected_version`
+
+Hai người bấm cùng lúc thì không đi hai lần: engine khóa dòng hồ sơ trong giao dịch. Nhưng khóa dòng chưa chặn
+một người quyết định trên **bản hồ sơ đã cũ**. Người xử lý mở hồ sơ; đồng nghiệp hỏi bổ sung thông tin; người
+gửi trả lời và hồ sơ quay lại *Đang xử lý*; người xử lý bấm *Hoàn thành* — bước vẫn hợp lệ từ trạng thái hiện
+tại nên đi qua, dù họ chưa đọc thông tin mới.
+
+Vì vậy mỗi hồ sơ mang `version`: bắt đầu từ 1 và tăng đúng 1 ở **mỗi lần hồ sơ đổi** — mỗi bước đi thành công, kể
+cả bước giữ nguyên trạng thái (nhận việc, sửa nội dung) và bước hệ thống tự đi (leo thang, tự trả về, tự đóng).
+Chi tiết hồ sơ trả `version`; lệnh đi bước gửi lại số đó làm `expected_version`, **tùy chọn**:
+
+```bash
+# Đọc hồ sơ: chi tiết có "version": 7
+curl -s http://localhost:9080/core/v1/workflow/requests/42 -H "Authorization: Bearer <token>"
+# Đi bước trên đúng bản hồ sơ vừa đọc
+curl -s -i http://localhost:9080/core/v1/workflow/requests/42/transitions \
+  -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
+  -d '{"to_state": "completed", "expected_version": 7}'
+```
+
+| Tình huống | Phản hồi |
+|---|---|
+| `expected_version` đúng phiên bản hiện tại | Bước chạy như thường; phản hồi mang `version` mới (cũ cộng 1) |
+| Hồ sơ đã sang phiên bản khác | `409` `case-version-conflict`: hồ sơ đứng nguyên và **không có dòng nhật ký nào**; `detail` kèm `current_state` và `version` hiện tại |
+| Không gửi `expected_version` | Không kiểm, như trước khi có khóa — tích hợp cũ chạy nguyên |
+| `expected_version` không phải số nguyên từ 1 trở lên | `422` |
+
+```json
+{"detail": {"code": "case-version-conflict",
+            "message": "Hồ sơ vừa được người khác cập nhật — tải lại trang để xem bản mới nhất.",
+            "current_state": "in-progress", "version": 9}}
+```
+
+Phiên bản được so **trước** khi tra bước, vai và ràng buộc, nên một lệnh trên bản cũ nhận đúng lỗi này chứ không
+phải lỗi của một bước khác. Gặp `409 case-version-conflict` thì đọc lại hồ sơ, rồi quyết định có đi tiếp không với
+`version` mới. Chỉ thay đổi của chính hồ sơ làm `version` tăng: lời nhắn, tệp đính kèm, điểm hài lòng và gợi ý của
+tầng AI (`suggested_*`) thì không. Cổng người dùng đã dùng sẵn tham số này ở ba cửa đi bước của nó (người gửi, điều
+phối, phòng ban); thao tác hàng loạt `POST /coordination/bulk-transitions` không gửi nó vì người dùng không xem từng
+hồ sơ của lô. Kết hợp được với `Idempotency-Key`: lần bị `409` không giữ khóa, nên đọc lại hồ sơ rồi gửi cùng khóa
+với `expected_version` mới là được.
+
 ## Quy tắc chung
 
 - Cổng API giới hạn tốc độ **chung** theo địa chỉ người gọi, cho mọi đường: vượt ngưỡng trả `429` với
@@ -204,9 +245,9 @@ này.
   bằng tiếng Việt. Con số của cả hai giới hạn do `.env` quyết — xem [Cấu hình](../../cai-dat/cau-hinh/)
 - Chuyển trạng thái hồ sơ: `POST /requests/{case_id}/transitions` (người gửi, cũng là
   `/core/v1/workflow/requests/{case_id}/transitions` của lõi), `/coordination/requests/{case_id}/transitions`
-  (điều phối), `/department/requests/{case_id}/transitions` (phòng ban), kèm trạng thái đích. Cả ba gọi vào
-  **cùng một cửa** của engine, kiểm vai và ràng buộc, từ chối bằng thông báo tiếng Việt. Gọi thẳng API vẫn
-  bị chặn như trên giao diện
+  (điều phối), `/department/requests/{case_id}/transitions` (phòng ban), kèm trạng thái đích và `expected_version`
+  tùy chọn (xem trên). Cả ba gọi vào **cùng một cửa** của engine, kiểm vai và ràng buộc, từ chối bằng thông báo
+  tiếng Việt. Gọi thẳng API vẫn bị chặn như trên giao diện
 - Chi tiết hồ sơ trả kèm **danh sách bước đi được** cho người đang gọi — giao diện dựng nút từ danh
   sách này
 - Lời nhắn nội bộ không bao giờ trả cho người gửi của hồ sơ, ở bất kỳ điểm cuối nào

@@ -42,7 +42,7 @@ chúng ở trang [Phả hệ dữ liệu](../pha-he-du-lieu/).
 | [`request_type_fields`](#request_type_fields) | 9 | `RequestTypeField` · `backend/app/models/workflow_config.py` |
 | [`request_type_routing`](#request_type_routing) | 3 | `RequestTypeRouting` · `backend/app/models/workflow_config.py` |
 | [`request_types`](#request_types) | 12 | `RequestType` · `backend/app/models/workflow_config.py` |
-| [`requests`](#requests) | 31 | `Request` · `backend/app/models/case.py` |
+| [`requests`](#requests) | 32 | `Request` · `backend/app/models/case.py` |
 | [`roles`](#roles) | 5 | `Role` · `backend/app/models/workflow_config.py` |
 | [`rule_sets`](#rule_sets) | 7 | `RuleSet` · `backend/app/models/workflow_config.py` |
 | [`scanner_heartbeats`](#scanner_heartbeats) | 8 | `ScannerHeartbeat` · `backend/app/models/van_hanh.py` |
@@ -511,6 +511,7 @@ Mô hình `Request` trong `backend/app/models/case.py`.
 | `id` | `BigInteger` | không | khóa chính, `Identity` |  |
 | `rule_set_id` | `SmallInteger` | không | khóa ngoại → `rule_sets.id` | Bộ quy tắc hồ sơ này chạy theo, ghi lại lúc tạo và giữ nguyên tới khi đóng. Nhờ cột này, quản trị viên sửa luồng giữa chừng không làm hồ sơ đang dở đổi luật giữa đường. |
 | `current_state` | `Text` | không |  |  |
+| `version` | `Integer` | không |  | Phiên bản hồ sơ — khóa lạc quan (#425). Bắt đầu từ 1 và tăng đúng 1 ở mỗi lần `perform_transition` thành công, là chỗ DUY NHẤT tăng nó. Người dùng đọc hồ sơ kèm số này và gửi lại khi đi bước (`expected_version`): số đã khác nghĩa là trang họ quyết định trên đó đã cũ, dù bước vẫn hợp lệ từ trạng thái hiện tại, nên lần chuyển bị từ chối 409. Tầng I ghi trường `suggested_*` thì KHÔNG tăng — gợi ý mới không làm cũ trang mà người dùng đang quyết định. Lời nhắn, tệp đính kèm, điểm hài lòng không ghi vào `requests` nên cũng không. |
 | `title` | `Text` | không |  |  |
 | `description` | `Text` | có |  |  |
 | `requester_id` | `Text` | không |  | Định danh người dùng lấy từ claim `sub` của token Keycloak — xem #43. |

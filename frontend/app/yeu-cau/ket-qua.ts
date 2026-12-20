@@ -18,6 +18,22 @@ export type KetQuaThaoTac = {
   loi: string;
   /** Mã hồ sơ vừa tạo (#80): biểu mẫu gửi tải tệp lên hồ sơ đó rồi mới chuyển trang. */
   id?: number;
+  /**
+   * Lỗi là do trang đã cũ — hồ sơ đổi từ lúc trang được dựng (#425): khung lỗi kèm nút "Tải lại trang", vì bấm lại
+   * trên trang này sẽ nhận đúng lỗi đó.
+   */
+  canTaiLai?: boolean;
 };
 
 export const CHUA_CO_LOI: KetQuaThaoTac = { loi: "" };
+
+/** Mã lỗi của dịch vụ khi `expected_version` lệch phiên bản hồ sơ (#425). */
+export const MA_LECH_PHIEN_BAN = "case-version-conflict";
+
+/**
+ * Kết quả lỗi của một thao tác đi bước: thông điệp của dịch vụ, kèm cờ tải lại khi lỗi là lệch phiên bản. Dịch vụ
+ * đã viết câu "Hồ sơ vừa được người khác cập nhật — tải lại trang…" — giao diện không chép lại câu đó.
+ */
+export function loiThaoTac(ma: string, thongDiep: string): KetQuaThaoTac {
+  return ma === MA_LECH_PHIEN_BAN ? { loi: thongDiep, canTaiLai: true } : { loi: thongDiep };
+}
