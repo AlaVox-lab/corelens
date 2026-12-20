@@ -625,10 +625,14 @@ def chay_bac(bac: int, ts: argparse.Namespace, ctx: NguCanh, giam_sat: tuple[Kha
         n.da_dang_nhap.wait(timeout=180)
     hoat_dong = [n for n in nguoi if n.hoat_dong]
     hang_doi_dau = do_hang_doi(*giam_sat)
+    # Giờ máy của cửa sổ đo (#602): để đặt cạnh số đo của máy chủ (RAM khả dụng, hoán đổi) và số kết nối PostgreSQL
+    # lấy mẫu ở ngoài kịch bản, theo đúng từng bậc
+    bat_dau_may = dt.datetime.now().astimezone()
     t0 = time.perf_counter()
     ctx.bat_dau.set()
     ctx.het_gio.wait(timeout=ts.thoi_gian)
     t_het = time.perf_counter()
+    ket_thuc_may = dt.datetime.now().astimezone()
     ctx.het_gio.set()
     for n in nguoi:
         n.join(timeout=HAN_YEU_CAU_GIAY + 15)
@@ -648,6 +652,8 @@ def chay_bac(bac: int, ts: argparse.Namespace, ctx: NguCanh, giam_sat: tuple[Kha
         "thoi_gian_giay": ts.thoi_gian,
         "khoi_dong_giay": ts.khoi_dong,
         "do_thuc_te_giay": round(t_het - t0, 2),
+        "bat_dau_may": bat_dau_may.isoformat(timespec="seconds"),
+        "ket_thuc_may": ket_thuc_may.isoformat(timespec="seconds"),
         "tong": tong,
         "doc": thong_ke([m for m in mau if m.nhom == "doc"], cua_so),
         "ghi": thong_ke([m for m in mau if m.nhom == "ghi"], cua_so),
@@ -760,6 +766,11 @@ def main() -> int:
         "tao_ho_so_theo_nguoi_dung": doc_bien_container(cum.container("backend"), "DXLAB_RATE_LIMIT_CREATE_CASE_MAX",
                                                         "DXLAB_RATE_LIMIT_CREATE_CASE_WINDOW_SECONDS"),
     }
+    # Số tiến trình và bể kết nối của dịch vụ ứng dụng (#602) đổi sức chứa nên phải nằm trong kết quả: số đo không có
+    # cấu hình đi kèm thì không so được với số đo khác
+    dich_vu_ung_dung = doc_bien_container(
+        cum.container("backend"), "DXLAB_BACKEND_WORKERS", "DXLAB_DATABASE_POOL_SIZE", "DXLAB_DATABASE_MAX_OVERFLOW",
+        "DXLAB_DATABASE_POOL_TIMEOUT_SECONDS")
     if int(gioi_han["cong_api_theo_dia_chi"]["GATEWAY_RATE_LIMIT_COUNT"] or 0) <= 3000 or int(
             gioi_han["tao_ho_so_theo_nguoi_dung"]["DXLAB_RATE_LIMIT_CREATE_CASE_MAX"] or 0) <= 30:
         print("CẢNH BÁO: giới hạn tốc độ của cụm thử còn ở mức mặc định — số đo sẽ phản ánh giới hạn đó chứ không "
@@ -808,7 +819,7 @@ def main() -> int:
         "phien_ban_corelens": version,
         **thong_tin,
         "cum": {"du_an": cum.du_an, "container_dang_chay": dang_chay, "cong_api": f"{host}:{cong}",
-                "gioi_han_toc_do": gioi_han, "ho_so_co_san": dem_ho_so(cum)},
+                "gioi_han_toc_do": gioi_han, "dich_vu_ung_dung": dich_vu_ung_dung, "ho_so_co_san": dem_ho_so(cum)},
         "kich_ban": {
             "ty_le_ghi": ts.ty_le_ghi, "ty_le_dieu_phoi": ts.ty_le_dieu_phoi, "nghi_giay": [ts.nghi_tu, ts.nghi_den],
             "trong_so_doc": dict(TRONG_SO_DOC), "tai_khoan_nguoi_gui": ng_gui, "tai_khoan_dieu_phoi": dieu_phoi,
@@ -819,6 +830,7 @@ def main() -> int:
     }
     print(f"Đo tải cụm thử {cum.du_an} qua {host}:{cong} · Corelens {version} · {len(dang_chay)} container chạy · "
           f"hồ sơ có sẵn {ket_qua['cum']['ho_so_co_san']}")
+    print("Dịch vụ ứng dụng: " + ", ".join(f"{k.removeprefix('DXLAB_')}={v}" for k, v in dich_vu_ung_dung.items()))
 
     do_dk = DoDocker(dang_chay, CHU_KY_DOCKER_GIAY)
     do_dk.start()
