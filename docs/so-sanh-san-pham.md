@@ -85,8 +85,10 @@ Nói thẳng để người đọc cân nhắc đúng:
   ưu tiên.
 - **Chưa tối ưu cho quy mô lớn.** Hệ thống chỉ cần chạy tốt ở quy mô trình diễn. Kho có kịch bản đo tải và số
   đo trên một máy (mục *Sức chứa đã đo* của trang
-  [Cài đặt](../docs-site/src/content/docs/cai-dat/cai-dat.md)): 10 tới 50 người thao tác cùng lúc không lỗi,
-  ở 100 người thời gian phản hồi vượt 2 giây. Chưa đo cấu hình tối thiểu và chưa đo nhiều bản dịch vụ ứng dụng.
+  [Cài đặt](../docs-site/src/content/docs/cai-dat/cai-dat.md)): với một tiến trình, 10 tới 50 người thao tác cùng lúc
+  không lỗi, ở 100 người thời gian phản hồi vượt 2 giây; từ #602 số tiến trình đặt được (`BACKEND_WORKERS`) và ngày
+  20/12 bốn tiến trình chưa vượt ngưỡng ở 100 người (mỗi cấu hình một lượt, máy dùng chung). Chưa đo cấu hình tối thiểu,
+  bậc trên 100 người và nhiều bản container dịch vụ ứng dụng.
 - **Chưa có kho kết nối dựng sẵn.** Hệ thống khác nối với Corelens qua API `/core/v1` và webhook ký
   HMAC (có ví dụ trong `examples/goi-loi/`), nhưng không có bộ kết nối dựng sẵn tới từng công cụ cụ thể
   như các sản phẩm thương mại.

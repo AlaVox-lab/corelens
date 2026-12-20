@@ -424,6 +424,15 @@ services:
       # Nhật ký (#247): json — mỗi dòng một đối tượng JSON mang mã yêu cầu; text — dạng chữ để đọc tay
       DXLAB_LOG_FORMAT: ${LOG_FORMAT:-json}
       DXLAB_LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # Số tiến trình `uvicorn` và bể kết nối cơ sở dữ liệu của MỖI tiến trình (#602). Mặc định giữ đúng hành vi
+      # cũ — một tiến trình, bể 5 thường trực + 10 tràn, chờ kết nối 30 giây — nên tệp .env cũ không cần thêm.
+      # Tổng kết nối PostgreSQL ≈ số tiến trình × (DATABASE_POOL_SIZE + DATABASE_MAX_OVERFLOW) + kết nối LISTEN của
+      # luồng thời gian thực + dịch vụ khác, và phải nằm dưới max_connections của PostgreSQL (mặc định 100):
+      # công thức và số đo ở trang Cài đặt, mục Sức chứa đã đo.
+      DXLAB_BACKEND_WORKERS: ${BACKEND_WORKERS:-1}
+      DXLAB_DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-5}
+      DXLAB_DATABASE_MAX_OVERFLOW: ${DATABASE_MAX_OVERFLOW:-10}
+      DXLAB_DATABASE_POOL_TIMEOUT_SECONDS: ${DATABASE_POOL_TIMEOUT_SECONDS:-30}
       DXLAB_SLA_SCAN_ENABLED: ${SLA_SCAN_ENABLED}
       DXLAB_SLA_SCAN_INTERVAL_SECONDS: ${SLA_SCAN_INTERVAL_SECONDS}
       # Ngưỡng cảnh báo của bộ quét (#253). Có giá trị mặc định để tệp .env cũ vẫn chạy được.

@@ -2210,6 +2210,16 @@ hạn không tự leo thang. Healthcheck của Docker và các dịch vụ chờ
 không được rớt hay kẹt vì một bộ quét trượt — họ đọc `status` nếu cần phân biệt. Nhịp chi tiết hiện ở
 màn Hệ thống.
 
+**Nhiều tiến trình trong một bản dịch vụ** (#602). `BACKEND_WORKERS` (mặc định 1) là số tiến trình `uvicorn
+--workers` của `docker-entrypoint.sh`; migration và nạp dữ liệu khởi tạo vẫn chạy một lần trong kịch bản điểm
+vào, trước khi `uvicorn` sinh các tiến trình làm việc. Mỗi tiến trình chạy `lifespan` riêng nên có vòng quét
+riêng, và với khóa ở trên thì mỗi tiến trình là một "bản": các vòng cùng khởi động cùng lúc thì thức dậy cùng lúc,
+một bên giành khóa và quét, bên kia bỏ lượt lặng lẽ. Đo trên cụm hai tiến trình: mỗi chu kỳ chỉ một lượt quét ghi
+nhịp (`runner_pid` lúc thì tiến trình này, lúc thì tiến trình kia) và 8 hồ sơ quá hạn leo thang đúng 8 lần, không
+hồ sơ nào hai lần. Bể kết nối cơ sở dữ liệu (`DATABASE_POOL_SIZE`, `DATABASE_MAX_OVERFLOW`,
+`DATABASE_POOL_TIMEOUT_SECONDS`, `app/db.py`) là của **mỗi tiến trình**, nên số kết nối PostgreSQL nhân theo số
+tiến trình — công thức và số đo ở mục *Sức chứa đã đo* của trang Cài đặt.
+
 ### 7.2. Giao diện không giữ bản sao của bộ quy tắc
 
 **Đã cài đặt** — `frontend/app/yeu-cau/` từ #44, kéo dài sang `frontend/app/dieu-phoi/` ở #82.
@@ -2842,7 +2852,9 @@ lượt hỏng liên tiếp của từng bộ quét. **Chỉ quản trị viên*
 vận hành không cho người ngoài. Từ #364 cổng dịch vụ không còn mở ra máy ở cấu hình mặc định, nhưng chính
 sách không đổi — tệp phát triển mở lại cổng `8000`, và ranh giới mạng không thay được kiểm quyền. Bộ thu số
 đo đi qua cổng API bằng token của một tài khoản quản trị.
-Phần đếm yêu cầu nằm trong bộ nhớ của **từng bản** dịch vụ; phần đọc từ cơ sở dữ liệu là chung cả cụm.
+Phần đếm yêu cầu nằm trong bộ nhớ của **từng bản** dịch vụ — từ #602 là từng **tiến trình**: chạy
+`BACKEND_WORKERS` lớn hơn 1 thì mỗi lần lấy số đo chỉ thấy phần của tiến trình trả lời (đo trên cụm hai tiến trình:
+hai lần lấy cho `POST /requests` 201 là 17 và 13, tổng đúng 30); phần đọc từ cơ sở dữ liệu là chung cả cụm.
 
 Màn Hệ thống hiện thêm **lượt cuối** của từng bộ quét (`last_started_at` của nhịp, mục 7.1) bên cạnh lần
 thành công cuối.
@@ -2961,7 +2973,8 @@ Không xây dựng những thứ sau vào mã nguồn ở giai đoạn hiện t�
 - Đa ngôn ngữ giao diện
 - Thanh toán, tích hợp hệ thống tài chính
 - Tối ưu hiệu năng cho quy mô lớn — hệ thống chỉ cần chạy tốt ở quy mô trình diễn; sức chứa đã đo trên một máy
-  (10–50 người thao tác cùng lúc không lỗi, 100 người vượt ngưỡng 2 giây) ở mục *Sức chứa đã đo* của trang
+  (một tiến trình: 10–50 người thao tác cùng lúc không lỗi, 100 người vượt ngưỡng 2 giây; bốn tiến trình, đặt bằng
+  `BACKEND_WORKERS` từ #602: chưa vượt ngưỡng ở 100 người, mỗi cấu hình một lượt) ở mục *Sức chứa đã đo* của trang
   [Cài đặt](../docs-site/src/content/docs/cai-dat/cai-dat.md), đo bằng `scripts/kiem_chung/do_tai.py`
 
 Nếu một yêu cầu chạm vào danh sách này, dừng lại và trao đổi trước khi thực hiện.

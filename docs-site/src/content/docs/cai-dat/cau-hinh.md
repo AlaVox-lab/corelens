@@ -221,6 +221,30 @@ Chi tiết ở [Thư điện tử và quét tệp](../thu-va-quet-tep/).
 | `LOG_FORMAT` | `json` | `json`: mỗi dòng một đối tượng mang `request_id`; `text`: dạng chữ để đọc tay |
 | `LOG_LEVEL` | `INFO` | Mức nhật ký theo chuẩn của Python |
 
+### Số tiến trình và bể kết nối của dịch vụ ứng dụng
+
+Mặc định giữ đúng hành vi cũ — một tiến trình, bể 5 kết nối thường trực cộng 10 tràn, chờ kết nối 30 giây — nên không
+đặt biến nào thì không có gì đổi, và tệp `.env` cũ không cần thêm. Cả bốn đều có mặc định trong
+`infra/docker-compose.yml`.
+
+| Biến | Mặc định | Ghi chú |
+|---|---|---|
+| `BACKEND_WORKERS` | `1` | Số tiến trình `uvicorn` làm việc, số nguyên từ `1` trở lên; sai thì dịch vụ **không khởi động**, kèm một câu tiếng Việt nói rõ giá trị nhận được. Migration và nạp dữ liệu khởi tạo vẫn chạy **một lần** trước khi máy chủ lên. Mỗi tiến trình có bể kết nối, bộ đếm số đo `/metrics` và bộ nhớ đệm riêng; giới hạn của `/metrics` ngay dưới bảng |
+| `DATABASE_POOL_SIZE` | `5` | Số kết nối PostgreSQL thường trực trong bể của **mỗi tiến trình**, từ `1` |
+| `DATABASE_MAX_OVERFLOW` | `10` | Số kết nối tràn thêm của mỗi tiến trình khi bể cạn, từ `0` |
+| `DATABASE_POOL_TIMEOUT_SECONDS` | `30` | Số giây chờ một kết nối rảnh trong bể, lớn hơn `0`; quá hạn thì yêu cầu lỗi `QueuePool limit … connection timed out` |
+
+**Giới hạn đã biết khi `BACKEND_WORKERS` lớn hơn `1`: số đo `/metrics`.** Bộ đếm yêu cầu và thời gian xử lý
+(`dxlab_http_requests_total`, `dxlab_http_errors_total`, `dxlab_http_request_duration_seconds`) nằm trong bộ nhớ của
+từng tiến trình, mà các tiến trình dùng chung một cổng, nên **mỗi lần lấy số đo chỉ thấy phần của tiến trình trả lời**
+và số nhảy qua lại giữa các lần lấy. Đo trên cụm hai tiến trình: sau một đợt có 30 yêu cầu tạo hồ sơ thành công (mã
+`201`), một lần lấy số đo thấy 17, lần lấy khác thấy 13, cộng lại đúng 30. Phần đọc từ cơ sở dữ liệu (hàng đợi thư, nhịp bộ quét) vẫn đúng cho cả cụm.
+Chưa có cách gộp các tiến trình; cần số đo yêu cầu đầy đủ thì giữ `BACKEND_WORKERS=1`.
+
+Tổng kết nối PostgreSQL và `max_connections` (mặc định 100): công thức, số đo và hệ quả của bộ nhớ đệm trong tiến
+trình ở mục *Sức chứa đã đo* của trang [Cài đặt](../cai-dat/). **Kiểm công thức trước khi tăng** — vượt
+`max_connections` thì kết nối mới bị từ chối.
+
 ### Khai phá quy trình
 
 | Biến | Mặc định | Ghi chú |
