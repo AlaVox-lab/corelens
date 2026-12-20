@@ -5,6 +5,25 @@ Toàn bộ thay đổi đáng chú ý của dự án được ghi trong tệp n�
 Định dạng dựa trên Keep a Changelog, số phiên bản tuân thủ Semantic Versioning.
 Nội dung được sinh tự động từ lịch sử commit theo chuẩn Conventional Commits.
 
+## [2.1.0] - 2026-12-20
+
+### Kiểm thử
+
+- **infra:** Đo tải cụm mặc định và ghi sức chứa đã đo ([#597](https://github.com/AlaVox-lab/corelens/issues/597)) ([d029ebe](https://github.com/AlaVox-lab/corelens/commit/d029ebed410ab66ef34132f3ac2fa05e174fdf99))
+
+### Sửa lỗi
+
+- **i-mining:** Khuyến nghị thôi sinh lại mãi khi có hồ sơ mở ([#596](https://github.com/AlaVox-lab/corelens/issues/596)) ([d65c36a](https://github.com/AlaVox-lab/corelens/commit/d65c36a3659e3e75cf4c5388ff8c9b61d021ce14))
+
+### Tích hợp liên tục
+
+- **ci:** Quét lỗ hổng và sinh SBOM cho bốn ảnh tự dựng ([#599](https://github.com/AlaVox-lab/corelens/issues/599)) ([a04536d](https://github.com/AlaVox-lab/corelens/commit/a04536dd59507c54a85e16de22b7c71254a6245a))
+
+### Tính năng mới
+
+- **p-workflow:** Khóa lạc quan theo phiên bản hồ sơ ([#601](https://github.com/AlaVox-lab/corelens/issues/601)) ([acece1d](https://github.com/AlaVox-lab/corelens/commit/acece1dd2d11f06d67c5d59d05bae97a8f86094e))
+- **infra:** Cấu hình số tiến trình và bể kết nối của dịch vụ ([#603](https://github.com/AlaVox-lab/corelens/issues/603)) ([d4b7818](https://github.com/AlaVox-lab/corelens/commit/d4b781894c69d55ec434a5aac7b07ca6779ae470))
+
 ## [2.0.1] - 2026-12-04
 
 ### Sửa lỗi

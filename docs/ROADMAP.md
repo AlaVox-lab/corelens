@@ -252,15 +252,15 @@ chỉ là thay dữ liệu.
 ## Giai đoạn 6 — Hoàn thiện và trình diễn
 
 **Trước 07/12/2026** · issue gốc #383
-**Trạng thái**: Hoàn thành phần kho mã — bản dự thi `v2.0.0` (27/11), bản hoàn thiện `v2.0.1` (05/12); còn luyện
-tập trình diễn trước chung kết 10/12
+**Trạng thái**: Hoàn thành phần kho mã — bản dự thi `v2.0.0` (27/11), bản hoàn thiện `v2.0.1` (05/12); sau chung kết 10/12 (Giải Ba), bản
+`v2.1.0` (20/12) hoàn thiện thêm theo mốc *Giai đoạn 7 - Hoàn thiện sau chung kết*
 
 ### 6.1. Rà soát tiêu chí PoF
 
 - [x] Kho mã công khai, truy cập được không cần đăng nhập (19/11)
 - [x] Mọi tệp mã có header giấy phép SPDX — `scripts/kiem_header.py` chạy trên mỗi pull request
 - [x] `LICENSE` toàn văn có mặt, mô hình nhiều giấy phép ở `LICENSES.md` (#340)
-- [x] Bản phát hành theo phiên bản với định dạng mở — từ `v1.0.0` tới `v2.0.1`, mỗi bản đính `.tar.gz`, `SHA256SUMS`
+- [x] Bản phát hành theo phiên bản với định dạng mở — từ `v1.0.0` tới `v2.1.0`, mỗi bản đính `.tar.gz`, `SHA256SUMS`
   và báo cáo giấy phép
 - [x] `docker compose up` chạy được trên máy sạch, kiểm chứng trên máy khác — tích hợp liên tục dựng cả cụm trên máy
   sạch ở mỗi pull request; dựng lại từ tệp phát hành ngoài thư mục mã (#414)
